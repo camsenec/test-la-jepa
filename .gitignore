@@ -1,0 +1,9 @@
+data/
+third_party/
+**/runs/
+*.log
+__pycache__/
+*.pyc
+outputs/
+logs/
+.venv*/
