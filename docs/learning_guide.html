@@ -1,0 +1,763 @@
+<title>Real2Sim2Real 学習ノート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* Layout: lab-notebook reading column with a sticky section index; diagrams in tinted "sheets". */
+:root{
+  --bg:#f5f7f7; --surface:#ffffff; --sheet:#eaf0ef; --fg:#18232a; --muted:#56656d; --line:#cdd8d9;
+  --accent:#0d7468; --accent-soft:#d6ece8; --warn:#9a4f08; --warn-soft:#f8e9d6; --ok:#1f7a3a; --ok-soft:#dcefe1;
+  --axis-x:#c2362b; --axis-y:#2f8a3e; --axis-z:#2557b8;
+  --font-display:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101719; --surface:#162024; --sheet:#1b282c; --fg:#e2e9ea; --muted:#9aaab0; --line:#2d3d42;
+  --accent:#4cc3b0; --accent-soft:#16352f; --warn:#f0a85a; --warn-soft:#3a2a17; --ok:#6fd08a; --ok-soft:#173222;
+  --axis-x:#ff7b6e; --axis-y:#79d488; --axis-z:#7fa6ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101719; --surface:#162024; --sheet:#1b282c; --fg:#e2e9ea; --muted:#9aaab0; --line:#2d3d42;
+  --accent:#4cc3b0; --accent-soft:#16352f; --warn:#f0a85a; --warn-soft:#3a2a17; --ok:#6fd08a; --ok-soft:#173222;
+  --axis-x:#ff7b6e; --axis-y:#79d488; --axis-z:#7fa6ff; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.35;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:700;letter-spacing:.01em}
+h2{font-size:1.6rem;font-weight:700;padding-top:.4rem}
+h3{font-size:1.18rem;font-weight:700;margin-top:2.2rem}
+h4{font-size:1rem;font-weight:700;margin-top:1.4rem}
+p{margin:.8rem 0}
+ul,ol{margin:.6rem 0;padding-left:1.4rem}
+li{margin:.25rem 0}
+code,kbd{font-family:var(--font-mono);font-size:.86em}
+:not(pre)>code{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;overflow-wrap:anywhere}
+strong{font-weight:700}
+.muted{color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+
+/* header band */
+.masthead{border-bottom:1px solid var(--line);background:var(--surface)}
+.masthead .inner{max-width:1180px;margin:0 auto;padding-block:2.2rem 1.8rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:.9rem}
+.eyebrow{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.lede{max-width:46rem;color:var(--muted);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:999px;padding:.15rem .75rem;font-size:.84rem;background:var(--bg)}
+.chip .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--muted)}
+.chip.done .dot{background:var(--ok)}
+.chip.next .dot{background:var(--accent)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:3rem;max-width:1180px;margin:0 auto;padding-block:2rem 5rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1.5rem);align-self:start;max-height:calc(100vh - 3rem);overflow:auto;font-size:.9rem}
+.toc .label{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:.5rem}
+.toc ol{list-style:none;padding:0;margin:0;display:grid;gap:.1rem;counter-reset:t}
+.toc li{margin:0}
+.toc a{display:block;color:var(--fg);text-decoration:none;padding:.3rem .6rem;border-radius:6px;border-left:2px solid transparent}
+.toc a:hover{background:var(--sheet);border-left-color:var(--accent)}
+.toc a .n{font-family:var(--font-mono);color:var(--muted);font-size:.78rem;margin-right:.4rem}
+main{min-width:0}
+section{padding-bottom:2.6rem;margin-bottom:2.6rem;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+.prose{max-width:46rem}
+.sec-head{display:grid;gap:.35rem;margin-bottom:1rem}
+.sec-head .eyebrow{color:var(--accent)}
+@media (max-width:920px){
+  .layout{grid-template-columns:1fr;gap:1.5rem}
+  .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:10px;padding:.8rem;background:var(--surface)}
+  .toc ol{grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))}
+}
+
+/* callouts */
+.note{border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;background:var(--surface);margin:1.2rem 0;max-width:46rem}
+.note>.t{font-family:var(--font-display);font-weight:700;font-size:.95rem;margin-bottom:.2rem}
+.note p{margin:.35rem 0}
+.note.warn{background:var(--warn-soft);border-color:transparent}
+.note.warn>.t{color:var(--warn)}
+.note.key{background:var(--accent-soft);border-color:transparent}
+.note.key>.t{color:var(--accent)}
+.note.ok{background:var(--ok-soft);border-color:transparent}
+.note.ok>.t{color:var(--ok)}
+
+/* tables */
+.scroll{overflow-x:auto;margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.6}
+th,td{padding:.55rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-family:var(--font-display);font-weight:700;background:var(--sheet);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:.86rem;white-space:nowrap}
+td .bad{color:var(--warn);font-weight:700}
+td .good{color:var(--ok);font-weight:700}
+
+/* code */
+.code{position:relative;margin:1rem 0;max-width:52rem}
+.code pre{margin:0;overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;font-family:var(--font-mono);font-size:.82rem;line-height:1.65}
+.code .cap{font-family:var(--font-mono);font-size:.74rem;color:var(--muted);margin-bottom:.3rem}
+.code button{position:absolute;top:1.65rem;right:.5rem;font:500 .74rem var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.15rem .55rem;cursor:pointer}
+.code button:hover{border-color:var(--accent)}
+.c{color:var(--muted)}
+
+/* figures */
+figure{margin:1.4rem 0;max-width:52rem}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:1rem;overflow-x:auto}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:.5rem}
+svg text{font-family:var(--font-body);fill:var(--fg)}
+svg .m{fill:var(--muted)}
+svg .mono{font-family:var(--font-mono)}
+svg .ln{stroke:var(--line);fill:none}
+svg .fg-s{stroke:var(--fg);fill:none}
+svg .ac-f{fill:var(--accent)}
+svg .ac-s{stroke:var(--accent);fill:none}
+svg .soft{fill:var(--accent-soft)}
+svg .surf{fill:var(--surface);stroke:var(--line)}
+svg .ax-x{stroke:var(--axis-x)} svg .tx-x{fill:var(--axis-x)}
+svg .ax-y{stroke:var(--axis-y)} svg .tx-y{fill:var(--axis-y)}
+svg .ax-z{stroke:var(--axis-z)} svg .tx-z{fill:var(--axis-z)}
+
+/* pipeline */
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin:1.2rem 0}
+.phase{border:1px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--surface);display:grid;gap:.2rem;align-content:start}
+.phase .id{font-family:var(--font-mono);font-size:.78rem;color:var(--muted)}
+.phase .nm{font-family:var(--font-display);font-weight:700;font-size:.95rem;line-height:1.4}
+.phase .st{font-size:.78rem;font-weight:700}
+.phase.done{border-color:var(--ok)} .phase.done .st{color:var(--ok)}
+.phase.next{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)} .phase.next .st{color:var(--accent)}
+.phase.later .st{color:var(--muted)}
+
+/* layers */
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem;margin:1.2rem 0;max-width:52rem}
+.layer{border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;background:var(--surface)}
+.layer .k{font-family:var(--font-mono);font-size:.74rem;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.layer h4{margin:.15rem 0 .3rem}
+.layer p{margin:.3rem 0;font-size:.9rem;line-height:1.7}
+
+/* state machine */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .3rem;margin:1rem 0;max-width:52rem}
+.flow .s{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.3rem .6rem;font-size:.86rem;line-height:1.4}
+.flow .s small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:.72rem}
+.flow .s.grip{border-color:var(--accent)}
+.flow .ar{color:var(--muted);font-family:var(--font-mono)}
+
+/* formula */
+.formula{font-family:var(--font-mono);background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:.7rem 1rem;margin:1rem 0;max-width:46rem;overflow-x:auto;white-space:nowrap}
+
+dl.gloss{display:grid;grid-template-columns:minmax(8rem,12rem) minmax(0,1fr);gap:.4rem 1.2rem;max-width:52rem}
+dl.gloss dt{font-weight:700;font-family:var(--font-display)}
+dl.gloss dd{margin:0;color:var(--fg)}
+@media (max-width:560px){dl.gloss{grid-template-columns:1fr} dl.gloss dd{margin-bottom:.6rem}}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;max-width:52rem}
+.two>div{min-width:0}
+details.ex{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.6rem 1rem;margin:.6rem 0;max-width:52rem}
+details.ex summary{cursor:pointer;font-family:var(--font-display);font-weight:700}
+details.ex[open] summary{margin-bottom:.4rem}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+
+<header class="masthead">
+  <div class="inner">
+    <div class="eyebrow">Real2Sim2Real / 作業記録と学習用解説 / 2026-11-26 時点</div>
+    <h1>Real2Sim2Real 学習ノート</h1>
+    <p class="lede">P0（環境の検証）と P1（PiPER の作業セルと教師）で何をしたかを、背景の仕組みから説明します。3DGS を Isaac Sim でどう扱うか、PiPER を取り込むときの落とし穴、自分で動かすコマンド、P2 以降の進め方も載せています。</p>
+    <div class="chips">
+      <span class="chip done"><span class="dot"></span>P0 完了</span>
+      <span class="chip done"><span class="dot"></span>P1 完了・G2 20/20</span>
+      <span class="chip next"><span class="dot"></span>次は P3（3DGS なしでデータ収録）</span>
+      <span class="chip"><span class="dot"></span>構成 B：π0.5 LoRA をクラウドで学習</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <div class="label">目次</div>
+    <ol>
+      <li><a href="#overview"><span class="n">1</span>全体像と現在地</a></li>
+      <li><a href="#gaussians"><span class="n">2</span>3DGS を Isaac Sim で使う</a></li>
+      <li><a href="#piper"><span class="n">3</span>PiPER の取り込み</a></li>
+      <li><a href="#isaaclab"><span class="n">4</span>Isaac Lab の環境</a></li>
+      <li><a href="#expert"><span class="n">5</span>教師（IK と状態機械）</a></li>
+      <li><a href="#handson"><span class="n">6</span>自分で動かす</a></li>
+      <li><a href="#roadmap"><span class="n">7</span>今後の計画</a></li>
+      <li><a href="#glossary"><span class="n">8</span>用語集</a></li>
+      <li><a href="#refs"><span class="n">9</span>参考資料</a></li>
+    </ol>
+  </nav>
+
+  <main>
+<!-- ============================================================ 1 -->
+<section id="overview">
+  <div class="sec-head"><div class="eyebrow">1 · Overview</div><h2>全体像と現在地</h2></div>
+  <div class="prose">
+    <p>Real2Sim2Real は、現実（Real）の作業場をシミュレーション（Sim）に写し取り、シミュレーションの中でロボットの方策を学習させ、もう一度現実（Real）の実機で動かす、という流れです。技術レポートの段階 P0〜P6 に沿って進めています。</p>
+  </div>
+  <div class="phases" role="list">
+    <div class="phase done" role="listitem"><span class="id">P0</span><span class="nm">環境の検証</span><span class="st">完了</span></div>
+    <div class="phase done" role="listitem"><span class="id">P1</span><span class="nm">単純な作業セル・PiPER・教師</span><span class="st">完了（G2 合格）</span></div>
+    <div class="phase next" role="listitem"><span class="id">P3</span><span class="nm">教師データ収録・再生検証</span><span class="st">次に着手</span></div>
+    <div class="phase later" role="listitem"><span class="id">P4</span><span class="nm">π0.5 LoRA（クラウド）</span><span class="st">その後</span></div>
+    <div class="phase later" role="listitem"><span class="id">P5</span><span class="nm">閉ループ評価</span><span class="st">その後</span></div>
+    <div class="phase later" role="listitem"><span class="id">P2</span><span class="nm">現場撮影・3DGS 背景</span><span class="st">一巡後に追加</span></div>
+    <div class="phase later" role="listitem"><span class="id">P6</span><span class="nm">実機 PiPER</span><span class="st">最後</span></div>
+  </div>
+  <div class="prose">
+    <p>番号順ではなく P3 → P4 → P5 を先に回すのは、レポートの「最初は 3DGS なしの単純な USD シーンで、教師から学習・評価まで通す」という方針に従うためです。うまくいかなかったときに、原因が学習側にあるのか、描画（3DGS）側にあるのかを切り分けやすくなります。</p>
+    <h3>使っている機材とソフト</h3>
+    <ul>
+      <li><strong>RTX 4060 Laptop（VRAM 8GB、メモリ 16GB）</strong>：Isaac Sim と Isaac Lab を動かし、シーン作成・データ生成・評価を担当します。公式の最低要件（RTX 4080・16GB）は下回りますが、計測した範囲では動いています。</li>
+      <li><strong>クラウド GPU（24〜48GB）</strong>：P4 で π0.5 の LoRA 学習と推論に使います（構成 B）。</li>
+      <li><strong>RTX 2080 Ti（11GB）</strong>：来週ごろ入手予定です。入手後の使い道は <a href="#roadmap">7 章</a>で扱います。</li>
+      <li>Isaac Sim 6.2.0、Isaac Lab 3.0（release/3.0.0）、PyTorch 2.11（CUDA 13.0）、ドライバ 595.99.02。全パッケージの版は <code>p0/pip_freeze_env_isaacsim.txt</code> に記録しています。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="gaussians">
+  <div class="sec-head"><div class="eyebrow">2 · Gaussian Splatting</div><h2>3DGS を Isaac Sim で使うとはどういうことか</h2></div>
+
+  <div class="prose">
+    <h3>3DGS（3D Gaussian Splatting）とは</h3>
+    <p>3DGS は、シーンを<strong>数十万〜数百万個の小さな半透明の楕円体（3D ガウシアン）</strong>の集まりとして表す方法です。ポリゴンのメッシュのように面を作るのではなく、ぼやけた色の粒を大量に重ねて見た目を再現します。</p>
+    <p>多数の写真と、それぞれを撮ったカメラの位置（COLMAP などで推定）を用意します。そのうえで、どの視点から描いても元の写真に近くなるよう、各ガウシアンのパラメータを最適化します。これが「3DGS の学習（再構築）」です。</p>
+  </div>
+
+  <figure>
+    <div class="sheet">
+      <svg viewBox="0 0 640 250" width="100%" role="img" aria-label="1つのガウシアンが持つパラメータの図">
+        <g transform="translate(170 125) rotate(-28)">
+          <ellipse rx="120" ry="48" class="soft" stroke="var(--accent)" stroke-width="2"/>
+          <ellipse rx="80" ry="32" fill="var(--accent)" opacity=".28"/>
+          <ellipse rx="40" ry="16" fill="var(--accent)" opacity=".45"/>
+          <line x1="0" y1="0" x2="120" y2="0" class="fg-s" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="0" y1="0" x2="0" y2="-48" class="fg-s" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle r="4" fill="var(--fg)"/>
+        </g>
+        <path d="M 300 70 A 140 140 0 0 0 265 45" class="fg-s" stroke-width="1.3"/>
+        <text x="20" y="232" class="m" font-size="12">半透明の楕円体が、中心ほど濃く外ほど薄く広がる</text>
+        <g font-size="13.5">
+          <text x="360" y="40"><tspan font-weight="700">位置</tspan>  x, y, z（3 値）</text>
+          <text x="360" y="72"><tspan font-weight="700">大きさ</tspan>  各軸の広がり（3 値）</text>
+          <text x="360" y="104"><tspan font-weight="700">向き</tspan>  回転の四元数（4 値）</text>
+          <text x="360" y="136"><tspan font-weight="700">不透明度</tspan>  1 値</text>
+          <text x="360" y="168"><tspan font-weight="700">色</tspan>  球面調和関数（SH）</text>
+          <text x="360" y="188" class="m" font-size="12">次数 3 なら RGB × 16 係数 = 48 値。</text>
+          <text x="360" y="206" class="m" font-size="12">見る方向で色が変わる（反射・光沢）</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>1 個のガウシアンは約 59 個の数値を持ちます。FP32 なら 100 万個で約 248 MB、FP16 で半分ほどです。</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h4>得意なことと苦手なこと</h4>
+    <ul>
+      <li><strong>得意</strong>：写真のような見た目。ポスターの絵柄、カーペットの質感、反射など、メッシュで作るのが大変なものも写ります。</li>
+      <li><strong>苦手①：形がない</strong>。中身は「色の粒」なので、物理エンジンが当たり判定に使える面がありません。</li>
+      <li><strong>苦手②：照明が焼き込まれている</strong>。撮影時の光の当たり方が色として固定されるため、シミュレーション内でライトを動かしても 3DGS 側の明るさは変わりません。</li>
+      <li><strong>苦手③：撮影していない視点に弱い</strong>。撮影したカメラ軌跡から離れた位置で見ると、ぼやけたり欠けたりします。<strong>ロボットのカメラ位置の近くを重点的に撮影する</strong>ことが大切です。</li>
+    </ul>
+
+    <h3>Isaac Sim 6.2 での表し方</h3>
+    <p>Isaac Sim のシーンは OpenUSD という形式で記述します。6.2 では、3DGS を USD 標準の <code>ParticleField3DGaussianSplat</code> という種類の要素（prim）として持てます。RTX レンダラは、このガウシアンと、ロボットや物体などの通常のメッシュを<strong>同じカメラ画像に一緒に描画</strong>します。</p>
+    <p>扱える形式は 2 つあります。</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>形式</th><th>中身</th><th>入手・作成</th><th>4060 での描画（2 台・480×640）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ParticleField（新形式）</strong><br><span class="muted mono">.usdz</span></td><td>ガウシアンのパラメータを USD の配列として保持。FP16 にも対応</td><td>3DGRUT からの書き出し、または汎用 PLY・SPZ からの変換（Isaac Sim 同梱の <code>usd_convert_gsplat</code>）</td><td class="num">bluefield_iphone<br>136 万個：17.3 FPS</td></tr>
+      <tr><td><strong>NuRec Volume（旧形式）</strong><br><span class="muted mono">.nurec + .usda</span></td><td>NVIDIA 独自のボリューム形式</td><td>Isaac Sim 5.x 時代の NuRec 書き出し</td><td class="num">zh_lounge：38.0 FPS</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note key"><div class="t">要点：今後作るのは新形式</div>
+    <p>今後自分で 3DGS を作るなら、新形式（ParticleField の USDZ）が基本です。iPhone で撮影した公式サンプル <code>bluefield_iphone</code> は、「手持ち撮影 → COLMAP → 3DGUT 学習 → USDZ 書き出し → ChArUco ボードで実寸に合わせる」という、まさに P2 でやる流れで作られています。</p>
+  </div>
+
+  <div class="prose">
+    <h3>見た目と物理を別々の層で作る</h3>
+    <p>3DGS には当たり判定がないので、レポートの Step 3 にあるとおり、1 つのシーンを 3 つの層に分けて組み立てます。</p>
+  </div>
+  <div class="layers">
+    <div class="layer"><div class="k">Visual 層</div><h4>3DGS（背景）</h4><p>部屋・机・壁など、動かない背景の見た目だけを担当します。カメラにだけ映り、ロボットや物体はすり抜けます。</p><p class="muted">可動物は撮影前に片付けます（焼き込まれると消せないため）。</p></div>
+    <div class="layer"><div class="k">Geometry 層</div><h4>衝突用の形</h4><p>床・机・治具の位置に、見えない箱や簡易メッシュを置きます。物理はこれを使います。</p><p class="muted">3DGS の机と、箱の机の位置を実測でそろえることが大切です。</p></div>
+    <div class="layer"><div class="k">Dynamic 層</div><h4>ロボットと物体</h4><p>PiPER、立方体、トレイなどは普通の USD 資産として置きます。質量・摩擦・関節を持ち、メッシュとして描画されます。</p></div>
+  </div>
+  <div class="prose">
+    <p>カメラ画像には、3DGS の背景と、RTX で描いたロボット・物体が合成されて映ります。3DGS の床にロボットの影を落とすには、衝突用の箱を「影だけを受ける面」として設定する方法があるようです（NuRec サンプルに関連の描画設定がありますが、まだ試していません）。</p>
+  </div>
+
+  <div class="prose">
+    <h3>P0 で測った 4060 での負荷</h3>
+    <p>最初に、壁・床・天井に平たいガウシアンを並べた合成データで、規模による変化を見ました。条件は、PiPER とカメラ 2 台（640×480）、物理 120 Hz、毎ステップ描画です。</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>背景</th><th class="num">FPS</th><th class="num">VRAM</th><th class="num">プロセスのメモリ</th><th class="num">スワップ</th></tr></thead>
+    <tbody>
+      <tr><td>3DGS なし</td><td class="num">37.5</td><td class="num">1.8 GB</td><td class="num">6.3 GB</td><td class="num">1.4 GB</td></tr>
+      <tr><td>合成 3DGS 100 万個</td><td class="num">33.5</td><td class="num">2.4 GB</td><td class="num">7.2 GB</td><td class="num">2.5 GB</td></tr>
+      <tr><td>合成 3DGS 400 万個</td><td class="num">32.6</td><td class="num">4.0 GB</td><td class="num">8.6 GB</td><td class="num">3.2 GB</td></tr>
+      <tr><td>公式 bluefield（実写、136 万個）※</td><td class="num">17.3</td><td class="num">2.3 GB</td><td class="num">6.8 GB</td><td class="num">2.8 GB</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p class="muted">※ ロボット・物理なし、480×640 × 2 台。</p>
+    <ul>
+      <li><strong>VRAM には余裕があり、先に足りなくなるのはメモリ（16GB）です</strong>。3DGS の規模に応じてスワップが増えました。</li>
+      <li>実写の 3DGS は、合成データの約 2 倍重くなりました。半透明の粒が奥行き方向に何枚も重なるためと考えられます。</li>
+      <li>それでも 15 Hz・2 台で収録するなら、ほぼ実時間で回せる見込みです。</li>
+    </ul>
+  </div>
+
+  <div class="note warn"><div class="t">つまずいた点（再発防止）</div>
+    <ul>
+      <li><strong>画像が真っ黒</strong>：カメラの <code>fStop</code> はピント（被写界深度）用の属性で、露出用ではありません。露出は <code>exposure:fStop</code> などで設定します。公式の <code>ensure_identity_exposure()</code> を使えば確実です。</li>
+      <li><strong>画像が空になる</strong>：Replicator でカメラ画像を取るときは、タイムラインを再生（<code>play()</code>）しておく必要があります。</li>
+      <li><strong>参照時のエラー</strong>：変換した USD のガウシアンには、もとから位置の設定（xformOp）が入っています。位置を動かすときは、親の Xform を作ってそちらを動かします。</li>
+      <li><strong>座標軸</strong>：<code>usd_convert_gsplat</code> は既定で Y 軸が上向きです。Z が上のデータには <code>--up-axis Z</code> を付けます。</li>
+      <li>公式サンプルは Hugging Face のログインと利用条件への同意が必要です（済み）。<code>hf</code> コマンドは Isaac の仮想環境の中にだけあります。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="piper">
+  <div class="sec-head"><div class="eyebrow">3 · Robot asset</div><h2>PiPER の取り込み</h2></div>
+  <div class="prose">
+    <h3>素材と、どのファイルを使うか</h3>
+    <p>AgileX 公式の <code>piper_isaac_sim</code>（コミット 8e1f88f）を <code>third_party/</code> に置いています。中には PiPER の派生機種（標準・H・L・X）ごとの URDF と USD が入っています。</p>
+    <ul>
+      <li><code>USD/piper_v1.usd</code> などの上位ファイルは、ロボットに加えて地面・ライト・物理設定まで入った「シーン一式」です。自分のシーンに組み込むと重複するので使いません。</li>
+      <li>使うのは <code>piper_description/urdf/piper_description_v100_realsense_camera_v2/…_v2.usd</code> です。標準 PiPER に、手首の RealSense D435 マウントが付いたモデルです。ロボット本体だけが入っていて、ルートは <code>/piper_camera</code> です。</li>
+      <li>このフォルダは Isaac Sim の URDF インポータが出力したもので、<code>configuration/</code> に base（形状）、physics（物理）、sensor、robot の各層が分かれています。</li>
+    </ul>
+
+    <h3>関節と座標の構成</h3>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>名前</th><th>種類</th><th>役割</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">joint1〜joint3</td><td>回転</td><td>ベース旋回・肩・肘</td></tr>
+      <tr><td class="mono">joint4〜joint6</td><td>回転</td><td>手首（ロール・ピッチ・ロール）</td></tr>
+      <tr><td class="mono">joint7 / joint8</td><td>直動</td><td>左右の指。joint7 は 0〜+、joint8 は −〜0 の向きに開く。実機では 1 つのモーターで連動します</td></tr>
+      <tr><td class="mono">camera_link</td><td>固定</td><td>手首カメラの取り付け位置（link6 に固定）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <ul>
+      <li><strong>link6 座標系</strong>：+Z がグリッパーの差し込む方向、±X が指の開閉方向です。</li>
+      <li><strong>ゼロ姿勢</strong>：全関節 0 のとき、アームは立ち上がり、グリッパーは<strong>水平前方（+X）</strong>を向きます。下向きではありません。各エピソードはこの姿勢から始めています（実機の電源投入時に近い姿勢です）。</li>
+    </ul>
+
+    <h3>問題 1：駆動ゲインが使えない値だった</h3>
+    <p>シミュレーションの関節は、目標角に向けてバネとダンパーで引っぱる「PD 駆動」で動きます。</p>
+  </div>
+  <div class="formula">トルク（力） = 剛性 kp ×（目標位置 − 現在位置） ＋ 減衰 kd ×（目標速度 − 現在速度）</div>
+  <div class="prose">
+    <p>物理エンジンに読み込まれた値を調べると、次のようになっていました。</p>
+    <ul>
+      <li><strong>指</strong>：剛性 0.19 N/m、減衰 0。バネがほぼ無く、ブレーキも無い状態です。指は約 2.3 秒周期で振動し続け、開閉の指令に従いませんでした。</li>
+      <li><strong>アーム</strong>：剛性 480〜3400 N·m/rad に対し、減衰は 0.2〜1.4 とかなり小さい値でした。</li>
+    </ul>
+    <p>そこで、Isaac Lab のアクチュエータ設定（<code>r2s2r/piper.py</code>）で値を明示的に指定しています。</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>関節</th><th class="num">剛性 kp</th><th class="num">減衰 kd</th><th class="num">力・トルク上限</th><th class="num">速度上限</th></tr></thead>
+    <tbody>
+      <tr><td>肩 J1〜J3</td><td class="num">400</td><td class="num">40</td><td class="num">40 N·m</td><td class="num">3.0 rad/s</td></tr>
+      <tr><td>手首 J4〜J6</td><td class="num">150</td><td class="num">15</td><td class="num">10 N·m</td><td class="num">3.0 rad/s</td></tr>
+      <tr><td>指 J7・J8</td><td class="num">2000</td><td class="num">100</td><td class="num">20 N</td><td class="num">0.2 m/s</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p class="muted">速度上限 3.0 rad/s は SDK の最大関節速度です。それ以外は仮の値で、P6 で実機の応答（指令を出してから到達するまでの時間など）に合わせて調整します。</p>
+
+    <h3>問題 2：関節の可動範囲が SDK と違った</h3>
+    <p>実機の可動範囲は、<code>piper_sdk</code> の <code>arm_motor_angle_limit_max_spd_config.py</code> に書かれています。Isaac 用 USD の値と比べると、いくつか違っていました。行動（関節の目標角）は、<strong>両者の共通部分（より狭い方）</strong>でクリップしています。</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>関節</th><th>Isaac USD</th><th>SDK（実機）</th><th>採用した範囲</th></tr></thead>
+    <tbody>
+      <tr><td>J1</td><td>±150°</td><td>±150°</td><td>±150°</td></tr>
+      <tr><td>J2</td><td>0〜180°</td><td>0〜180°</td><td>0〜180°</td></tr>
+      <tr><td>J3</td><td><span class="bad">−154.5〜0°</span></td><td>−170〜0°</td><td>−154.5〜0°（USD の方が狭い）</td></tr>
+      <tr><td>J4</td><td><span class="bad">±105°</span></td><td>±100°</td><td>±100°</td></tr>
+      <tr><td>J5</td><td>±70°</td><td>±70°</td><td>±70°</td></tr>
+      <tr><td>J6</td><td><span class="bad">±180°</span></td><td>±120°</td><td>±120°</td></tr>
+      <tr><td>指</td><td><span class="bad">片側 0〜50 mm</span></td><td>片側 0〜35 mm（全幅 70 mm）</td><td>開度 0〜70 mm</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p class="muted">J3 の −154.5° が手首カメラとの干渉を避けるための値なのかは、まだ確認できていません。カメラなしの標準 URDF は SDK と同じ −170° です。</p>
+
+    <h3>把持点（TCP）の決め方</h3>
+    <p>IK で「どこを目標位置に合わせるか」を決めるのが TCP（Tool Center Point）です。指の衝突用メッシュを link6 座標系で調べると、指は Z 方向に 0.0585〜0.135 m の範囲にありました。指先（0.135 m）より少し手前の <strong>(0, 0, 0.12) m</strong> を TCP にしています。4 cm の立方体の中心を TCP に合わせると、指先が机から約 5 mm 上に来ます。</p>
+
+    <h3>手首カメラの取り付け（座標系の変換）</h3>
+    <p>カメラまわりで一番混乱しやすいのが、「どの軸が前か」の決め方が座標系ごとに違う点です。</p>
+  </div>
+  <figure>
+    <div class="sheet">
+      <svg viewBox="0 0 640 230" width="100%" role="img" aria-label="RealSense の camera_link 座標系と USD カメラ座標系の比較">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>
+        </defs>
+        <text x="20" y="26" font-weight="700" font-size="14">camera_link（RealSense の規約）</text>
+        <g transform="translate(110 140)" stroke-width="3">
+          <line x1="0" y1="0" x2="110" y2="0" class="ax-x" marker-end="url(#ah)"/>
+          <line x1="0" y1="0" x2="0" y2="-85" class="ax-z" marker-end="url(#ah)"/>
+          <line x1="0" y1="0" x2="-55" y2="-40" class="ax-y" marker-end="url(#ah)"/>
+          <circle r="4" fill="var(--fg)" stroke="none"/>
+        </g>
+        <text x="228" y="145" class="tx-x" font-size="13">+X 前（撮影方向）</text>
+        <text x="118" y="50" class="tx-z" font-size="13">+Z 上</text>
+        <text x="20" y="98" class="tx-y" font-size="13">+Y 左（奥）</text>
+
+        <text x="350" y="26" font-weight="700" font-size="14">USD カメラ（OpenGL の規約）</text>
+        <g transform="translate(440 140)" stroke-width="3">
+          <line x1="0" y1="0" x2="110" y2="0" class="ax-z" stroke-dasharray="7 4" marker-end="url(#ah)"/>
+          <line x1="0" y1="0" x2="0" y2="-85" class="ax-y" marker-end="url(#ah)"/>
+          <line x1="0" y1="0" x2="45" y2="40" class="ax-x" marker-end="url(#ah)"/>
+          <circle r="4" fill="var(--fg)" stroke="none"/>
+        </g>
+        <text x="558" y="145" class="tx-z" font-size="13">−Z 前</text>
+        <text x="448" y="50" class="tx-y" font-size="13">+Y 上</text>
+        <text x="492" y="196" class="tx-x" font-size="13">+X 右（手前）</text>
+        <text x="20" y="218" class="m" font-size="12">同じ「前を向いたカメラ」でも、軸の名前の付け方が違う。変換：USD の X = −link の Y、Y = +link の Z、Z = −link の X</text>
+      </svg>
+    </div>
+    <figcaption>Isaac Lab の CameraCfg.OffsetCfg では <code>convention</code> に <code>"opengl"</code>（−Z が前）、<code>"ros"</code>（+Z が前・+Y が下）、<code>"world"</code>（+X が前・+Z が上）のどれかを指定します。ここでは <code>"opengl"</code> を指定し、上の変換を回転行列として与えています。</figcaption>
+  </figure>
+  <div class="prose">
+    <p>画角は、D435 のカラーカメラに合わせて水平 69° にしています（固定カメラは 60°）。USD のカメラはレンズの焦点距離 <code>f</code> と、撮像素子の幅にあたる値 <code>aperture</code>（20.955）で画角を決めます。計算式は <code>f = aperture / 2 / tan(画角 / 2)</code> です。P0 で、手首カメラに指の片側と前方の机が映ることを画像で確かめました。</p>
+  </div>
+
+  <div class="note warn"><div class="t">実機にも効く教訓：J5（手首のピッチ）は ±70° しか曲がらない</div>
+    <p>根元の近くで「グリッパーを真下に向けたまま 14 cm の高さまで上げる」と、J5 が上限 70° に張り付き、目標に届きませんでした。P1 の初回は、このせいで成功率が 19% でした。</p>
+    <p>対策は 2 つです。グリッパーを真下から<strong>外向きに 10° 傾ける</strong>ことと、移動する高さを <strong>0.12 m 以下</strong>に抑えることです。実機で教示したり軌道を作ったりするときも、同じ制約に当たります。</p>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="isaaclab">
+  <div class="sec-head"><div class="eyebrow">4 · Isaac Lab</div><h2>Isaac Lab の環境（P1）</h2></div>
+  <div class="prose">
+    <p>Isaac Lab は Isaac Sim の上に乗った、ロボット学習用のフレームワークです。環境は <strong>Manager-based</strong> という書き方で作りました。1 つの設定クラスの中で、次の部品をそれぞれ宣言します。</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>部品</th><th>この環境での中身</th><th>ファイル</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Scene</strong>（シーン）</td><td>PiPER、机（箱）、地面、照明、赤い立方体（4 cm・50 g）、黄色いトレイ（14×10×1 cm・固定）、固定カメラ、手首カメラ</td><td class="mono">r2s2r/env_cfg.py</td></tr>
+      <tr><td><strong>Actions</strong>（行動）</td><td>6 関節の絶対目標角＋グリッパー開度 1 次元。開度は自作の <code>GripperWidthAction</code> で左右の指に半分ずつ配ります</td><td class="mono">env_cfg.py / mdp.py</td></tr>
+      <tr><td><strong>Observations</strong>（観測）</td><td><code>policy</code>：方策が見てよいもの。<code>privileged</code>：教師と評価だけが使う正解の位置</td><td class="mono">env_cfg.py / mdp.py</td></tr>
+      <tr><td><strong>Events</strong>（イベント）</td><td>リセット時に全体を初期化し、立方体とトレイの位置・向きをランダムに変える</td><td class="mono">env_cfg.py</td></tr>
+      <tr><td><strong>Terminations</strong>（終了条件）</td><td>20 秒で時間切れ、または立方体の落下</td><td class="mono">env_cfg.py</td></tr>
+      <tr><td>ロボット設定</td><td>USD のパス、ゲイン、関節範囲、TCP</td><td class="mono">r2s2r/piper.py</td></tr>
+      <tr><td>教師</td><td>IK と状態機械（5 章）</td><td class="mono">r2s2r/expert.py</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="prose">
+    <h3>時間の刻み方</h3>
+    <p>物理は細かく（1/120 秒）、方策とカメラは粗く（1/15 秒）回します。Isaac Lab では、方策 1 ステップあたりの物理ステップ数を <code>decimation</code>、描画の間隔を <code>render_interval</code> で指定します。どちらも 8 にしています。</p>
+  </div>
+  <figure>
+    <div class="sheet">
+      <svg viewBox="0 0 640 120" width="100%" role="img" aria-label="物理120Hzと制御15Hzのタイミング図">
+        <line x1="30" y1="60" x2="620" y2="60" class="ln" stroke-width="1.5"/>
+        <g stroke-width="2">
+          <line x1="40" y1="30" x2="40" y2="60" class="ac-s"/>
+          <line x1="74" y1="48" x2="74" y2="60" class="fg-s"/><line x1="108" y1="48" x2="108" y2="60" class="fg-s"/><line x1="142" y1="48" x2="142" y2="60" class="fg-s"/><line x1="176" y1="48" x2="176" y2="60" class="fg-s"/><line x1="210" y1="48" x2="210" y2="60" class="fg-s"/><line x1="244" y1="48" x2="244" y2="60" class="fg-s"/><line x1="278" y1="48" x2="278" y2="60" class="fg-s"/>
+          <line x1="312" y1="30" x2="312" y2="60" class="ac-s"/>
+          <line x1="346" y1="48" x2="346" y2="60" class="fg-s"/><line x1="380" y1="48" x2="380" y2="60" class="fg-s"/><line x1="414" y1="48" x2="414" y2="60" class="fg-s"/><line x1="448" y1="48" x2="448" y2="60" class="fg-s"/><line x1="482" y1="48" x2="482" y2="60" class="fg-s"/><line x1="516" y1="48" x2="516" y2="60" class="fg-s"/><line x1="550" y1="48" x2="550" y2="60" class="fg-s"/>
+          <line x1="584" y1="30" x2="584" y2="60" class="ac-s"/>
+        </g>
+        <text x="40" y="22" font-size="12.5" class="ac-f" font-weight="700">観測・行動・描画</text>
+        <text x="312" y="22" font-size="12.5" class="ac-f" font-weight="700">観測・行動・描画</text>
+        <text x="74" y="82" font-size="12" class="m">物理 1 ステップ = 1/120 秒（8.3 ms）</text>
+        <text x="40" y="106" font-size="12.5">方策 1 ステップ = 物理 8 ステップ = 1/15 秒（66.7 ms）</text>
+      </svg>
+    </div>
+  </figure>
+
+  <div class="prose">
+    <h3>データ契約（方策に見せるもの・見せないもの）</h3>
+    <p>レポートの Step 8 に合わせて、観測と行動の形を決めています。</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>名前</th><th>形</th><th>中身</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">policy / state</td><td class="mono">float32[7]</td><td>6 関節角 [rad] ＋ グリッパー開度 [m]</td></tr>
+      <tr><td class="mono">policy / rgb_fixed</td><td class="mono">uint8[480,640,3]</td><td>固定カメラ（ロボットの正面 0.95 m・高さ 0.55 m から作業域を見る）</td></tr>
+      <tr><td class="mono">policy / rgb_wrist</td><td class="mono">uint8[480,640,3]</td><td>手首カメラ</td></tr>
+      <tr><td class="mono">action</td><td class="mono">float32[7]</td><td>6 関節の絶対目標角 ＋ 目標開度（0〜0.07 m）</td></tr>
+      <tr><td class="mono">privileged / tcp, cube, tray</td><td class="mono">float32[7] ×3</td><td>位置＋四元数。<strong>教師と評価専用。方策には絶対に入れない</strong></td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>正解の位置を別のグループに分けているのは、うっかり方策の入力に混ざるのを防ぐためです。混ざると、シミュレーションでは成功するのに、正解の位置が得られない実機では動かない方策になります。</p>
+    <h4>ランダム化（リセットごと）</h4>
+    <ul>
+      <li>立方体：x 0.20〜0.32 m、y 0.01〜0.14 m、向き ±45°</li>
+      <li>トレイ：x 0.21〜0.29 m、y −0.20〜−0.14 m、向き ±0.3 rad（約 ±17°）</li>
+      <li>色・照明・カメラ位置のランダム化は、まだ入れていません（P3 で追加します）。</li>
+    </ul>
+
+    <h3>Isaac Lab 3.0 の注意点（2.x からの変更）</h3>
+    <ul>
+      <li><strong>四元数の並びが (x, y, z, w)</strong> になりました（2.x は (w, x, y, z)）。ネット上の 2.x 時代のコード例をそのまま使うと、向きが狂います。</li>
+      <li>状態の配列は Warp の配列です。PyTorch で扱うときは <code>robot.data.joint_pos.torch</code> のように <code>.torch</code> を付けます。</li>
+      <li>物理エンジンは、何も指定しないと Newton（MuJoCo 系）が選ばれます。この環境では <code>PhysxCfg</code> を明示して PhysX を使っています。</li>
+      <li>起動は <code>launch_simulation(cfg, args)</code> で行います。カメラがあれば自動で有効になります。</li>
+      <li>公式の手引きが <code>~/dev/isaacsim/IsaacLab/skills/user/</code> にあります（環境の作り方、マニピュレーション、センサとアクチュエータ、物理エンジンの選び方）。作例としては、SO-101 アームの stack タスク（<code>source/isaaclab_tasks/…/contrib/stack/config/so101/</code>）が PiPER に一番近い構成です。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="expert">
+  <div class="sec-head"><div class="eyebrow">5 · Scripted expert</div><h2>教師（IK と状態機械）</h2></div>
+  <div class="prose">
+    <p>VLA を学習させるには、成功した操作の例（デモ）が大量に必要です。人が操作する代わりに、<strong>正解の物体位置を知っているプログラム</strong>（教師、Expert）に操作させてデモを作ります。</p>
+    <h3>状態機械</h3>
+    <p>次の順に状態を進めます。動く状態は、手先が目標から 8 mm 以内に入ったら次へ進みます。どの状態でも 4 秒を超えたら失敗とします。</p>
+  </div>
+  <div class="flow" aria-label="教師の状態遷移">
+    <span class="s">上方へ接近<small>立方体の上 0.10 m・開</small></span><span class="ar">→</span>
+    <span class="s">降下<small>0.08 m/s</small></span><span class="ar">→</span>
+    <span class="s grip">把持<small>閉じて 0.6 s 待つ</small></span><span class="ar">→</span>
+    <span class="s">持ち上げ<small>0.12 m</small></span><span class="ar">→</span>
+    <span class="s">運搬<small>トレイの上へ</small></span><span class="ar">→</span>
+    <span class="s">降下<small>トレイ面＋1.2 cm</small></span><span class="ar">→</span>
+    <span class="s grip">解放<small>開いて 0.4 s 待つ</small></span><span class="ar">→</span>
+    <span class="s">退避<small>0.12 m</small></span><span class="ar">→</span>
+    <span class="s">完了<small>0.5 s 後に判定</small></span>
+  </div>
+
+  <div class="prose">
+    <h3>微分 IK（DLS 法）</h3>
+    <p>「手先をこの位置・向きに動かしたい」を「各関節を何度にすればよいか」に変換するのが IK（逆運動学）です。毎ステップ、現在の関節角から少しずつ近づける<strong>微分 IK</strong> を使っています。</p>
+  </div>
+  <div class="formula">Δq = Jᵀ ( J Jᵀ + λ² I )⁻¹ e　　（λ = 0.05）</div>
+  <div class="prose">
+    <ul>
+      <li><code>e</code>：手先の位置と向きの誤差（6 次元）。<code>J</code>：ヤコビ行列（関節を少し動かしたとき、手先がどれだけ動くかを並べた 6×6 の表）。</li>
+      <li>λ² I の項（減衰）があるので、特異姿勢（腕が伸び切ったときなど）の近くでも Δq が暴れません。これが DLS（Damped Least Squares）です。</li>
+      <li>Isaac Lab が返すヤコビ行列は link6 の原点についてのものなので、TCP（12 cm 先）用に「速度 = link6 の速度 ＋ 角速度 × 腕の長さ」で補正しています（<code>expert.py</code> の <code>jacobian_b</code>）。</li>
+      <li>目標位置は一気に飛ばさず、0.25 m/s（降下時は 0.08 m/s）の速さで補間しながら動かします。そのため、記録される行動の軌跡もなめらかになります。</li>
+    </ul>
+    <h3>手先の向きの決め方</h3>
+    <ul>
+      <li>指を閉じる方向は、立方体の向き＋90°×k の候補から、<strong>J6 が 0 に近くなるもの</strong>（ベースから見た方位＋90°）を選びます。手首をひねりすぎず、J6 の ±120° 制限からも離れます。</li>
+      <li>真下から外向きに 10° 傾けます（3 章の J5 の教訓）。</li>
+    </ul>
+
+    <h3>結果（ゲート G2）</h3>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>条件</th><th class="num">試行</th><th class="num">成功率</th><th class="num">平均時間</th><th class="num">速度</th></tr></thead>
+    <tbody>
+      <tr><td><strong>G2：カメラ 2 台あり・1 環境</strong></td><td class="num">20</td><td class="num"><span class="good">20/20</span></td><td class="num">7.0 s</td><td class="num">9.9 step/s（実時間の 0.66 倍）</td></tr>
+      <tr><td>カメラなし・25 環境並列</td><td class="num">100</td><td class="num"><span class="good">100/100</span></td><td class="num">7.1 s</td><td class="num">30 step/s</td></tr>
+      <tr><td>修正前（真下向き・退避 0.14 m）</td><td class="num">100</td><td class="num"><span class="bad">19/100</span></td><td class="num">—</td><td class="num">失敗はすべて退避中の J5 飽和</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p>修正前の失敗した回でも、立方体自体はトレイに置けていました。失敗の理由を「どの状態で止まったか」「そのときの関節角」まで記録しておいたので、原因を特定できました。評価スクリプトの <code>result.json</code> には、失敗時の関節角と手先位置が残ります。</p></div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="handson">
+  <div class="sec-head"><div class="eyebrow">6 · Hands-on</div><h2>自分で動かす</h2></div>
+  <div class="prose">
+    <h3>フォルダ構成</h3>
+  </div>
+  <div class="code"><div class="cap">~/dev/real2sim2real（git 管理。data/・third_party/・runs/ は対象外）</div><pre>docs/            P0_env.md, P1_expert.md, このページ
+p0/              P0 の検証スクリプト（p0_check.py, sweep.sh, p0_nurec.py, make_splats.py）
+r2s2r/           Isaac Lab 環境パッケージ（piper.py, env_cfg.py, mdp.py, expert.py）
+scripts/         p1_expert.py（教師の評価・動画）
+third_party/     piper_isaac_sim, piper_sdk, piper_ros（公式リポジトリ）
+data/nurec/      NVIDIA 公式 3DGS サンプル（bluefield_iphone, zh_lounge）
+data/synthetic_splats/  合成 3DGS（約 3.5 GB、不要なら削除可）
+runs/            実行結果（result.json, mp4, png）</pre></div>
+
+  <div class="prose"><h3>毎回の準備</h3></div>
+  <div class="code"><div class="cap">ターミナルで</div><button type="button" class="copy">コピー</button><pre>source ~/dev/isaacsim/env_isaacsim/bin/activate
+export OMNI_KIT_ACCEPT_EULA=YES
+cd ~/dev/real2sim2real
+# 前回の Isaac が残っていないか確認（残っているとメモリ不足になる）
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv
+pgrep -af isaac</pre></div>
+
+  <div class="prose"><h3>P1：教師を走らせる</h3></div>
+  <div class="code"><div class="cap">カメラなしで 100 回（約 30 秒）</div><button type="button" class="copy">コピー</button><pre>python scripts/p1_expert.py --episodes 100 --num_envs 25 --no-cameras --out runs/p1_stats</pre></div>
+  <div class="code"><div class="cap">カメラあり 20 回・最初の 3 回を動画に（約 4 分）</div><button type="button" class="copy">コピー</button><pre>python scripts/p1_expert.py --episodes 20 --video 3 --seed 1 --out runs/p1_g2
+# 結果：runs/p1_g2/result.json と episode_000.mp4（左：固定、右：手首）</pre></div>
+  <div class="prose"><p class="muted">GUI で見たい場合は、Isaac Lab 3.0 のサンプルにある <code>--viz kit</code> を付けると表示できるはずです（まだ試していません）。</p></div>
+
+  <div class="prose"><h3>P0：3DGS とカメラの確認</h3></div>
+  <div class="code"><div class="cap">p0/ で実行</div><button type="button" class="copy">コピー</button><pre>cd ~/dev/real2sim2real/p0
+python p0_check.py --out runs/plain                     # PiPER＋カメラ2台（3DGSなし）
+python p0_check.py --splat-usd ../data/synthetic_splats/room_1000k.usdz --out runs/gs1m
+python p0_nurec.py --scene bluefield_iphone --out runs/nurec_bluefield   # 公式 3DGS</pre></div>
+  <div class="code"><div class="cap">手持ちの 3DGS（.ply）を USD に変換して背景に入れる</div><button type="button" class="copy">コピー</button><pre>GS=$(ls -d ~/dev/isaacsim/env_isaacsim/lib/python3.12/site-packages/isaacsim/extscache/omni.kit.converter.gsplat-*/pip_prebundle)
+PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --up-axis Z
+python p0_check.py --splat-usd my_scene.usdz --out runs/my_scene
+# 多くの 3DGS ツールは Y 軸が上なので、向きがおかしければ --up-axis や --rotate-x を調整</pre></div>
+
+  <div class="prose">
+    <h3>演習（触って理解する）</h3>
+  </div>
+  <details class="ex"><summary>演習 1：J5 の問題を再現する</summary>
+    <p><code>r2s2r/expert.py</code> の <code>tilt_deg</code> の既定値を 10.0 から 0.0 に変え、退避の高さを <code>p["carry_z"] + 0.02</code> に戻します。カメラなしの 100 回を実行し、成功率が下がることと、<code>result.json</code> の <code>q</code> の 5 番目（J5）が 1.22 に張り付いていることを確認します。</p>
+  </details>
+  <details class="ex"><summary>演習 2：立方体の置き場所を広げる</summary>
+    <p><code>r2s2r/env_cfg.py</code> の <code>EventsCfg.cube_pose</code> の <code>pose_range</code> を広げます（例：x を ±0.10）。どこから失敗が増えるかを見ると、PiPER の作業範囲が体感できます。</p>
+  </details>
+  <details class="ex"><summary>演習 3：固定カメラの位置を変える</summary>
+    <p><code>env_cfg.py</code> の <code>FIXED_CAM_POS</code> と、<code>look_at_opengl()</code> に渡す注視点を変え、動画で見え方を比べます。実機のカメラ位置が決まったら、ここを実測値に合わせます。</p>
+  </details>
+  <details class="ex"><summary>演習 4：自分で撮った 3DGS を背景にする</summary>
+    <p>スマホアプリ（Scaniverse、Polycam など）や 3DGS ツールで作った .ply を、上の手順で変換し、<code>p0_check.py</code> で背景に入れます。FPS・VRAM・スワップが <code>runs/…/result.json</code> に記録されます。</p>
+  </details>
+
+  <div class="prose"><h3>困ったとき</h3></div>
+  <div class="scroll"><table>
+    <thead><tr><th>症状</th><th>原因と対処</th></tr></thead>
+    <tbody>
+      <tr><td>途中で落ちる・極端に遅い</td><td>前回の Isaac が残っていてメモリやスワップを使っている。<code>pgrep -af isaac</code> で探し、終了させる</td></tr>
+      <tr><td>カメラ画像が黒い・空</td><td>露出の属性の誤り、またはタイムラインが止まっている（2 章のつまずいた点を参照）</td></tr>
+      <tr><td>グリッパーが振動・開閉しない</td><td>USD のゲインがそのまま使われている。<code>piper.py</code> のアクチュエータ設定が効いているか確認する</td></tr>
+      <tr><td>向きが 90° ずれる</td><td>四元数の並び（xyzw と wxyz）の取り違え、またはカメラの座標規約（opengl・ros・world）の取り違え</td></tr>
+      <tr><td>EULA の確認で止まる</td><td><code>export OMNI_KIT_ACCEPT_EULA=YES</code> を忘れている</td></tr>
+      <tr><td>Hugging Face で 401</td><td>未ログイン。<code>~/dev/isaacsim/env_isaacsim/bin/hf auth login</code> を実行する</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="roadmap">
+  <div class="sec-head"><div class="eyebrow">7 · Next</div><h2>今後の計画</h2></div>
+  <div class="prose">
+    <h3>P3：教師データの収録と再生検証（次に着手）</h3>
+    <ol>
+      <li>P1 の教師で 100〜300 エピソードを収録します。保存形式は LeRobotDataset です。openpi が対応している LeRobot の版を先に確認し、それに合わせます。</li>
+      <li>単位・符号・関節順・開度の定義を <code>schema.json</code> に書きます。</li>
+      <li><strong>G3</strong>：保存した行動だけを再生してもタスクが成功するか、画像・関節・指令の時刻がそろっているかを確かめます。</li>
+      <li>ランダム化を広げます。立方体の色（赤・黄）と言語指示を 2 種類にし、照明、カメラ位置の小さなずれ、摩擦・質量も変えます。</li>
+      <li>学習・検証・テストは、エピソード単位で 80/10/10 に分けます。評価用の配置と乱数の seed は保存しておきます。</li>
+    </ol>
+    <p class="muted">見積もり：カメラありで実時間の 0.66 倍なので、300 エピソード（1 回 7 秒）でも約 1 時間です。</p>
+
+    <h3>P4：π0.5 の LoRA 学習（構成 B・クラウド）</h3>
+    <ol>
+      <li>openpi の <code>pi05_base</code> を使います。公称の必要 VRAM は、LoRA 学習が 22.5 GB 超、推論が 8 GB 超です。RTX 4090（24 GB）以上をクラウドで借ります。</li>
+      <li>PiPER 用の入出力変換（カメラ 2 台、7 次元の状態と行動、言語指示）を書きます。設定名は自作の <code>piper_pi05_lora</code> とします。</li>
+      <li>学習データだけから正規化の統計を計算し、100 ステップで速度・VRAM・保存と復元を確かめてから本学習に入ります。</li>
+      <li>学習が終わったら、同じクラウド GPU で推論サーバーを立てます。4060 の Isaac Sim から SSH トンネル経由の WebSocket で観測を送り、行動を受け取ります。ポートは公開しません。</li>
+      <li>費用の上限は初回 1 万円です。100 ステップの実測から残り時間を見積もってから進めます。</li>
+    </ol>
+
+    <h3>P5：閉ループ評価</h3>
+    <p>学習した方策をシミュレーションの中で実際に動かし、成功率、衝突・落下・掴み損ねの内訳、所要時間を条件ごとに 50 回ずつ測ります。条件は、未学習の配置・色・照明・視点です。学習の損失が下がっただけでは成功とみなしません。教師（上限の目安）とも比べます。</p>
+
+    <h3>P2：現場の 3DGS 背景を入れる</h3>
+    <ol>
+      <li><strong>撮影</strong>：可動物を片付け、露出を固定し、ロボットのカメラ位置の近くを重点的に、多視点の写真か動画を撮ります。実寸合わせ用の ChArUco ボードを置いた画像も、別に撮っておきます。</li>
+      <li><strong>カメラ位置の推定</strong>：COLMAP。</li>
+      <li><strong>3DGS の学習</strong>：NVIDIA の 3DGRUT（3DGUT）。ブレの少ないフレームを選ぶと品質が上がります。学習に必要な VRAM が 8 GB で足りるかはまだ確認していません。2080 Ti かクラウドを使う可能性があります。</li>
+      <li><strong>書き出しと位置合わせ</strong>：USDZ に書き出し、スケール・上方向・原点を実測値に合わせます。</li>
+      <li><strong>物理層</strong>：机・床に衝突用の箱を置き、3DGS の見た目と位置を合わせます（<strong>G1</strong>）。</li>
+      <li>同じ seed で「単純な背景」と「3DGS 背景」の成功率を比べます。</li>
+    </ol>
+
+    <h3>P6：実機 PiPER</h3>
+    <ul>
+      <li>まず学習モデルを使わず、低速の既知の軌道で、SDK の関節・グリッパー指令の符号と単位を確かめます。</li>
+      <li>カメラを実機でキャリブレーションし、シミュレーションのカメラ位置と画角を実測値に合わせます。</li>
+      <li>アクチュエータのゲインを実機の応答に合わせて調整します。</li>
+      <li>速度・関節・作業領域の制限、非常停止、監視者、通信が途切れたときの停止を用意してから、方策を接続します。</li>
+    </ul>
+
+    <h3>2080 Ti（11 GB）が届いたら</h3>
+    <ul>
+      <li><strong>構成 A（SmolVLA）での比較</strong>：同じデータで SmolVLA をローカルで学習し、π0.5 と比べます。Turing 世代は BF16 を直接計算できないので、FP16 か FP32 で動くかの確認から始めます。</li>
+      <li><strong>π0.5 の推論だけをローカルで</strong>：11 GB なら推論が収まる可能性があります。動けば、クラウドは学習だけに使えます（未検証）。</li>
+      <li><strong>P2 の 3DGS 学習</strong>を受け持たせる、という使い道もあります。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="glossary">
+  <div class="sec-head"><div class="eyebrow">8 · Glossary</div><h2>用語集</h2></div>
+  <dl class="gloss">
+    <dt>3DGS</dt><dd>3D Gaussian Splatting。シーンを大量の半透明楕円体で表し、写真のような見た目を再現する方法。</dd>
+    <dt>SH（球面調和関数）</dt><dd>見る方向によって色を変えるための表現。次数 3 で 1 色あたり 16 係数。</dd>
+    <dt>COLMAP</dt><dd>多数の写真から、各写真を撮ったカメラの位置・向きと、まばらな 3D 点群を推定する定番ツール。</dd>
+    <dt>3DGRUT / 3DGUT</dt><dd>NVIDIA の 3DGS 実装。3DGUT はレンズの歪みなどにも対応した描画法で、Isaac Sim（NuRec）向けの書き出しがある。</dd>
+    <dt>NuRec</dt><dd>NVIDIA の Neural Reconstruction。実写から再構築したシーンを Omniverse や Isaac Sim で使う仕組みの総称。</dd>
+    <dt>USD / USDZ / prim</dt><dd>シーン記述の形式。prim は USD の中の 1 要素（ロボット、カメラ、ガウシアンの集合など）。USDZ は関連ファイルをまとめた 1 ファイル形式。</dd>
+    <dt>Articulation</dt><dd>関節でつながった剛体の集まり（ロボットアーム）。</dd>
+    <dt>PD 駆動・Implicit Actuator</dt><dd>剛性と減衰で目標角へ引っぱる関節モデル。Implicit は物理エンジンの内部で計算する方式。</dd>
+    <dt>TCP</dt><dd>Tool Center Point。手先の制御で基準にする点（ここでは指の間）。</dd>
+    <dt>IK / DLS</dt><dd>手先の目標から関節角を求める逆運動学と、その安定化手法（減衰付き最小二乗）。</dd>
+    <dt>ヤコビ行列</dt><dd>関節速度と手先速度の関係を表す行列。</dd>
+    <dt>decimation</dt><dd>方策 1 ステップあたりの物理ステップ数（ここでは 8）。</dd>
+    <dt>特権観測（privileged）</dt><dd>シミュレーションでしか得られない正解の情報。教師と評価専用。</dd>
+    <dt>ドメインランダム化</dt><dd>色・照明・摩擦などを毎回変え、方策が特定の条件に過剰に適応するのを防ぐこと。</dd>
+    <dt>LeRobotDataset</dt><dd>Hugging Face LeRobot のデータ形式。画像・状態・行動・言語指示をエピソード単位で保存する。</dd>
+    <dt>π0.5 / openpi</dt><dd>Physical Intelligence の VLA モデルと、その公式コード。</dd>
+    <dt>LoRA</dt><dd>大きなモデルの一部に小さな追加行列だけを学習させる軽量な追加学習。</dd>
+    <dt>Action Chunk</dt><dd>1 回の推論で出す、数ステップ先までの行動の列。</dd>
+    <dt>閉ループ評価</dt><dd>方策の出力で実際にロボットを動かし、その結果の次の観測をまた方策に入れて評価すること。</dd>
+  </dl>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="refs">
+  <div class="sec-head"><div class="eyebrow">9 · References</div><h2>参考資料</h2></div>
+  <div class="prose">
+    <h4>手元のファイル</h4>
+    <ul>
+      <li><code>~/dev/Real2Sim2Real_technical_report.pdf</code>：技術レポート（計画の原本）</li>
+      <li><code>~/dev/real2sim2real/docs/P0_env.md</code>、<code>P1_expert.md</code>：各段階の詳しい記録</li>
+      <li><code>~/dev/isaacsim/IsaacLab/skills/user/</code>：Isaac Lab 3.0 公式の手引き</li>
+      <li><code>~/dev/isaacsim/IsaacLab/scripts/environments/state_machine/lift_cube_sm.py</code>：公式の状態機械の例</li>
+    </ul>
+    <h4>外部</h4>
+    <ul>
+      <li><a href="https://github.com/agilexrobotics/piper_isaac_sim">AgileX piper_isaac_sim</a>、<a href="https://github.com/agilexrobotics/piper_sdk">piper_sdk</a>、<a href="https://github.com/agilexrobotics/piper_ros">piper_ros</a></li>
+      <li><a href="https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-NuRec">NVIDIA PhysicalAI-Robotics-NuRec（公式 3DGS サンプル）</a></li>
+      <li><a href="https://github.com/nv-tlabs/3dgrut">3DGRUT（3DGRT / 3DGUT）</a></li>
+      <li><a href="https://docs.isaacsim.omniverse.nvidia.com/">Isaac Sim ドキュメント</a>、<a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab ドキュメント</a></li>
+      <li><a href="https://github.com/Physical-Intelligence/openpi">openpi（π0.5）</a>、<a href="https://huggingface.co/docs/lerobot/">LeRobot</a></li>
+    </ul>
+    <p class="muted">数値はすべて 2026-11-26 に RTX 4060 Laptop で計測したものです。「未検証」「試していません」と書いた項目は、実際に動かして確かめる前の見込みです。</p>
+  </div>
+</section>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.code button.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.parentElement.querySelector('pre');
+    var text = pre.innerText;
+    function done(){ btn.textContent = 'コピーしました'; setTimeout(function(){ btn.textContent = 'コピー'; }, 1600); }
+    function fallback(){
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = '選択しました（Ctrl+C）';
+      setTimeout(function(){ btn.textContent = 'コピー'; }, 2200);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  });
+});
+</script>
