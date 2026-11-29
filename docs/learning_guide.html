@@ -23,6 +23,7 @@
   --axis-x:#ff7b6e; --axis-y:#79d488; --axis-z:#7fa6ff; --scrim:rgba(0,0,0,.9); color-scheme:dark}
 
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
@@ -154,16 +155,56 @@ dl.gloss dd{margin:0}
 .lightbox{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:50;cursor:zoom-out}
 .lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .lightbox .hint{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 16px);color:#fff;font-size:.85rem;opacity:.8}
+
+/* progress: tables, badges, KPI tiles */
+.tbl{overflow-x:auto;margin:1.2rem 0;max-width:56rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tbl table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.9rem;line-height:1.6}
+.tbl th,.tbl td{padding:.5rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--sheet);font-family:var(--font-display);font-weight:700;font-size:.85rem;white-space:nowrap}
+.tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .id{font-family:var(--font-mono);font-weight:600;white-space:nowrap}
+.tbl tr.cur td{background:var(--accent-soft)}
+.badge{display:inline-block;white-space:nowrap;font-size:.78rem;font-weight:700;border-radius:999px;padding:.05rem .55rem;border:1px solid var(--line);color:var(--muted)}
+.badge.done{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.badge.next{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin:1.2rem 0;max-width:56rem}
+.kpi{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.75rem .9rem;display:grid;gap:.1rem;align-content:start}
+.kpi .v{font-family:var(--font-display);font-weight:700;font-size:1.6rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:.85rem;font-weight:500;color:var(--muted);margin-left:.2rem}
+.kpi .l{font-size:.86rem;font-weight:500;line-height:1.5}
+.kpi .s{font-size:.78rem;color:var(--muted);line-height:1.5}
+
+/* charts (single-series bars, direct labels, hover tooltip) */
+.chart{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem .5rem;margin:1.2rem 0;max-width:56rem;overflow-x:auto}
+.chart .ct{font-family:var(--font-display);font-weight:700;font-size:.95rem}
+.chart .cs{font-size:.82rem;color:var(--muted);margin-bottom:.3rem}
+.chart svg{display:block;width:100%;height:auto;min-width:480px}
+.chart .bar{fill:var(--accent)}
+.chart .bar.ctx{fill:var(--muted);opacity:.55}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .hit{fill:transparent}
+.chart .hit:hover{fill:var(--sheet)}
+.chart .bar,.chart svg text{pointer-events:none}
+.cards.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;line-height:1.5;padding:.3rem .6rem;border-radius:6px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));z-index:5}
+svg .box-ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+svg .box-next{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4}
+svg .fill-ok{fill:var(--ok)}
+svg .tx-ok{fill:var(--ok)}
+svg .dash{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-dasharray:5 4}
+svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 4}
 </style>
 
 <header class="masthead">
   <div class="inner">
-    <div class="eyebrow">Real2Sim2Real · 図解ノート · 2026-11-26 時点</div>
+    <div class="eyebrow">Real2Sim2Real · 図解ノート · 2026-11-29 時点</div>
     <h1>Real2Sim2Real 学習ノート</h1>
-    <p class="lede">現場を写真から 3D で再現し（Real → Sim）、その中で PiPER に作業を覚えさせ、実機へ戻す（Sim → Real）計画です。ここまでに作ったものを、Isaac Sim の実際の画面と図で説明します。画像はクリックで拡大できます。</p>
+    <p class="lede">現場を写真から 3D で再現し（Real → Sim）、その中で PiPER に作業を覚えさせ、実機へ戻す（Sim → Real）計画です。11/29 までに、自分の部屋を 3DGS で再現し、その机の上で PiPER がお手本どおりに動くところまで進みました。計画と進捗は 2 章、部屋の 3DGS は 9・10 章にまとめています。画像はクリックで拡大できます。</p>
     <div class="chips">
       <span class="chip done"><span class="dot"></span>P0 環境の検証：完了</span>
-      <span class="chip done"><span class="dot"></span>P1 作業セルと教師：完了</span>
+      <span class="chip done"><span class="dot"></span>P1 作業セルと教師：完了（G2）</span>
+      <span class="chip done"><span class="dot"></span>P2 部屋の 3DGS：完了（G1）</span>
       <span class="chip next"><span class="dot"></span>次：P3 データ収録</span>
     </div>
   </div>
@@ -174,15 +215,18 @@ dl.gloss dd{margin:0}
     <div class="label">目次</div>
     <ol>
       <li><a href="#overview"><span class="n">1</span>全体像</a></li>
-      <li><a href="#ui"><span class="n">2</span>Isaac Sim の画面と基本操作</a></li>
-      <li><a href="#gaussians"><span class="n">3</span>3DGS とは</a></li>
-      <li><a href="#gs-import"><span class="n">4</span>3DGS を取り込んで組み立てる</a></li>
-      <li><a href="#piper"><span class="n">5</span>PiPER の取り込み</a></li>
-      <li><a href="#isaaclab"><span class="n">6</span>Isaac Lab で学習環境にする</a></li>
-      <li><a href="#expert"><span class="n">7</span>教師（お手本）を作る</a></li>
-      <li><a href="#roadmap"><span class="n">8</span>今後の計画</a></li>
-      <li><a href="#commands"><span class="n">9</span>よく使うコマンド</a></li>
-      <li><a href="#glossary"><span class="n">10</span>用語集</a></li>
+      <li><a href="#progress"><span class="n">2</span>計画と進捗</a></li>
+      <li><a href="#ui"><span class="n">3</span>Isaac Sim の画面と基本操作</a></li>
+      <li><a href="#gaussians"><span class="n">4</span>3DGS とは</a></li>
+      <li><a href="#gs-import"><span class="n">5</span>3DGS を取り込んで組み立てる</a></li>
+      <li><a href="#piper"><span class="n">6</span>PiPER の取り込み</a></li>
+      <li><a href="#isaaclab"><span class="n">7</span>Isaac Lab で学習環境にする</a></li>
+      <li><a href="#expert"><span class="n">8</span>教師（お手本）を作る</a></li>
+      <li><a href="#p2"><span class="n">9</span>自分の部屋を 3DGS にする</a></li>
+      <li><a href="#g1"><span class="n">10</span>部屋の机で PiPER を動かす</a></li>
+      <li><a href="#roadmap"><span class="n">11</span>これからの計画</a></li>
+      <li><a href="#commands"><span class="n">12</span>よく使うコマンド</a></li>
+      <li><a href="#glossary"><span class="n">13</span>用語集</a></li>
     </ol>
   </nav>
 
@@ -226,20 +270,22 @@ dl.gloss dd{margin:0}
       <line x1="637" y1="100" x2="671" y2="100" class="ln-ac" marker-end="url(#arr)"/>
       <path d="M 760 162 C 760 225, 545 225, 545 165" class="ln" stroke-dasharray="5 4" marker-end="url(#arr)"/>
       <text x="652" y="236" text-anchor="middle" font-size="12.5" class="m">実機の結果を学習へ戻す</text>
-      <text x="325" y="200" text-anchor="middle" font-size="12.5" class="m">← いまここ（3DGS なしの作業台で一巡中）</text>
+      <text x="325" y="186" text-anchor="middle" font-size="12.5" class="fill-ac" font-weight="700">↑ いまここ</text>
+      <text x="325" y="206" text-anchor="middle" font-size="12.5" class="m">部屋の 3DGS で PiPER が動いた（P0〜P2）</text>
     </svg>
   </div>
   <div class="prose">
-    <p>最初は 3DGS を使わず、単純な作業台で「お手本作り → 学習 → 評価」を一巡させます。そのあとで背景を 3DGS の現場に差し替えます。うまくいかなかったとき、原因が学習側なのか描画側なのかを切り分けやすくするためです。</p>
+    <p>計画書の原則は、「最初は 3DGS を使わず、単純な作業台で『お手本作り → 学習 → 評価』を一巡させ、そのあとで背景を 3DGS の現場に差し替える」です。うまくいかなかったとき、原因が学習側なのか描画側なのかを切り分けやすくするためです。</p>
+    <p>実際には P1 が予定より早く終わったので、撮影と 3DGS（P2）を先に済ませました。学習と評価（P4・P5）は、この原則どおり単純な作業台から始める予定です（2 章）。</p>
   </div>
   <div class="phases" role="list">
     <div class="phase done" role="listitem"><span class="id">P0</span><span class="nm">道具がこの PC で動くか確かめる</span><span class="st">完了</span></div>
-    <div class="phase done" role="listitem"><span class="id">P1</span><span class="nm">作業台・PiPER・カメラ・お手本</span><span class="st">完了</span></div>
-    <div class="phase next" role="listitem"><span class="id">P3</span><span class="nm">お手本をデータとして保存</span><span class="st">次</span></div>
-    <div class="phase later" role="listitem"><span class="id">P4</span><span class="nm">π0.5 をクラウドで追加学習</span><span class="st">その後</span></div>
-    <div class="phase later" role="listitem"><span class="id">P5</span><span class="nm">学習結果をシミュレーションで評価</span><span class="st">その後</span></div>
-    <div class="phase later" role="listitem"><span class="id">P2</span><span class="nm">現場を撮影して 3DGS 背景に</span><span class="st">一巡後</span></div>
-    <div class="phase later" role="listitem"><span class="id">P6</span><span class="nm">実機 PiPER で確認</span><span class="st">最後</span></div>
+    <div class="phase done" role="listitem"><span class="id">P1 · G2</span><span class="nm">作業台・PiPER・カメラ・お手本</span><span class="st">完了</span></div>
+    <div class="phase done" role="listitem"><span class="id">P2 · G1</span><span class="nm">自分の部屋を撮影して 3DGS 背景に</span><span class="st">完了</span></div>
+    <div class="phase next" role="listitem"><span class="id">P3 · G3</span><span class="nm">お手本をデータとして保存</span><span class="st">次</span></div>
+    <div class="phase later" role="listitem"><span class="id">P4 · G4</span><span class="nm">π0.5 をクラウドで追加学習</span><span class="st">その後</span></div>
+    <div class="phase later" role="listitem"><span class="id">P5 · G5</span><span class="nm">学習結果をシミュレーションで評価</span><span class="st">その後</span></div>
+    <div class="phase later" role="listitem"><span class="id">P6 · G6</span><span class="nm">実機 PiPER で確認</span><span class="st">最後</span></div>
   </div>
 
   <h3>道具の役割分担</h3>
@@ -262,8 +308,102 @@ dl.gloss dd{margin:0}
 </section>
 
 <!-- ====================================================== 2 -->
+<section id="progress">
+  <div class="sec-head"><div class="eyebrow">2 · Plan &amp; progress</div><h2>計画と進捗（11/29 時点）</h2></div>
+  <div class="prose">
+    <p>計画書（<code>~/dev/Real2Sim2Real_technical_report.pdf</code>、rev 1.0、11/25）は、P0〜P6 の 7 段階と、それぞれの完了を判定するゲート（G1〜G6）でできています。いまは <strong>P0・P1・P2 が終わり、ゲート G2 と G1 に合格</strong>したところで、次は P3（お手本のデータ収録）です。</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span class="v">3<small>/ 7</small></span><span class="l">段階が完了</span><span class="s">P0・P1・P2</span></div>
+    <div class="kpi"><span class="v">2<small>/ 6</small></span><span class="l">ゲートに合格</span><span class="s">G2（11/26）・G1（11/29）</span></div>
+    <div class="kpi"><span class="v">5<small>日</small></span><span class="l">計画書からの経過</span><span class="s">11/25 → 11/29</span></div>
+    <div class="kpi"><span class="v">0<small>円</small></span><span class="l">クラウド費用</span><span class="s">上限 1 万円。使うのは P4 から</span></div>
+  </div>
+
+  <h3>ここまでの流れ</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 860 330" role="img" aria-label="11/25 から 11/29 までの作業の流れ。P0 と P1 が 11/26、P2 の撮影が 11/26〜27、3DGS が 11/27〜28、G1 が 11/29。次は P3。">
+      <g font-size="12.5" class="m" text-anchor="middle">
+        <text x="254" y="22">11/25</text><text x="362" y="22">11/26</text><text x="470" y="22">11/27</text><text x="578" y="22">11/28</text><text x="686" y="22">11/29</text><text x="794" y="22">11/30〜</text>
+      </g>
+      <g class="grid" stroke="var(--line)" stroke-width="1">
+        <line x1="200" y1="32" x2="200" y2="290"/><line x1="308" y1="32" x2="308" y2="290"/><line x1="416" y1="32" x2="416" y2="290"/><line x1="524" y1="32" x2="524" y2="290"/><line x1="632" y1="32" x2="632" y2="290"/><line x1="848" y1="32" x2="848" y2="290"/>
+      </g>
+      <line x1="740" y1="32" x2="740" y2="290" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="736" y="302" text-anchor="end" font-size="12" class="fill-ac" font-weight="700">今日（11/29）</text>
+      <g font-size="12.5">
+        <text x="10" y="60">計画書 rev 1.0</text>
+        <text x="10" y="96">P0 環境の検証</text>
+        <text x="10" y="132">P1 作業セル・お手本</text>
+        <text x="10" y="168">P2 部屋の撮影</text>
+        <text x="10" y="204">P2 3DGS の学習・取り込み</text>
+        <text x="10" y="240">G1 部屋の机に配置</text>
+        <text x="10" y="276" font-weight="700">P3 データ収録</text>
+      </g>
+      <polygon points="254,46 263,55 254,64 245,55" class="fill-ok"/>
+      <text x="270" y="60" font-size="12" class="m">PiPER・π0.5・3DGS の設計</text>
+      <rect x="208" y="80" width="200" height="22" rx="5" class="box-ok"/>
+      <text x="216" y="96" font-size="12">Isaac Sim 6.2・Lab 3.0</text>
+      <rect x="316" y="116" width="92" height="22" rx="5" class="box-ok"/>
+      <polygon points="408,118 417,127 408,136 399,127" class="fill-ok"/>
+      <text x="424" y="132" font-size="12" class="tx-ok" font-weight="700">G2 合格 20/20</text>
+      <rect x="316" y="152" width="200" height="22" rx="5" class="box-ok"/>
+      <text x="324" y="168" font-size="12">Polycam → Stray Scanner</text>
+      <rect x="424" y="188" width="200" height="22" rx="5" class="box-ok"/>
+      <text x="432" y="204" font-size="12">LiDAR 深度つき・約 1 時間</text>
+      <rect x="640" y="224" width="92" height="22" rx="5" class="box-ok"/>
+      <polygon points="732,226 741,235 732,244 723,235" class="fill-ok"/>
+      <text x="648" y="262" font-size="12" class="tx-ok" font-weight="700">G1 合格 20/20</text>
+      <rect x="748" y="260" width="96" height="22" rx="5" class="box-next"/>
+      <text x="796" y="276" text-anchor="middle" font-size="12" class="fill-ac" font-weight="700">次</text>
+      <g font-size="12" class="m">
+        <rect x="200" y="314" width="14" height="10" rx="2" class="box-ok"/><text x="220" y="323">完了</text>
+        <polygon points="276,312 282,319 276,326 270,319" class="fill-ok"/><text x="290" y="323">ゲート合格</text>
+        <rect x="372" y="314" width="14" height="10" rx="2" class="box-next"/><text x="392" y="323">次にやること</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>段階ごとの状態</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>段階</th><th>計画書での中身</th><th>状態</th><th>実際にやったこと・成果</th></tr></thead>
+    <tbody>
+      <tr><td class="id">P0</td><td>バージョン固定、4060 での動作と NuRec サンプルの確認</td><td><span class="badge done">✓ 完了 11/26</span></td><td>Isaac Sim 6.2・Isaac Lab 3.0 に固定。カメラ 2 台と 3DGS を同時に使っても 8 GB の GPU に収まることを確認（<code>P0_env.md</code>）</td></tr>
+      <tr><td class="id">P1</td><td>単純な作業セル、PiPER、固定・手首カメラ、お手本</td><td><span class="badge done">✓ 完了 11/26</span></td><td>PiPER の USD の不具合 4 点を修正。IK のお手本が 20 回中 20 回成功し、G2 に合格（<code>P1_expert.md</code>、6〜8 章）</td></tr>
+      <tr><td class="id">P2</td><td>現場の撮影、3DGS の再構築、物理の層</td><td><span class="badge done">✓ 完了 11/29</span></td><td>iPhone の写真と LiDAR で自室を撮影して 3DGS を作成。机の上に作業セルを置いて 20/20 成功し、G1 に合格（<code>P2_3dgs.md</code>、<code>P2_G1.md</code>、9・10 章）</td></tr>
+      <tr class="cur"><td class="id">P3</td><td>お手本の収録、再生検証、データの分割と変換</td><td><span class="badge next">→ 次</span></td><td>目標は 100〜300 エピソードと G3（11 章）</td></tr>
+      <tr><td class="id">P4</td><td>構成 B：π0.5 をクラウドで LoRA 学習</td><td><span class="badge">未着手</span></td><td>checkpoint、設定、費用と速度、G4</td></tr>
+      <tr><td class="id">P5</td><td>閉ループ評価、比較、失敗の分析</td><td><span class="badge">未着手</span></td><td>評価レポート、再現動画、G5</td></tr>
+      <tr><td class="id">P6</td><td>実機 PiPER での検証と追加収録</td><td><span class="badge">未着手</span></td><td>Sim と実機の差、安全確認、G6</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>ゲートの結果</h3>
+  <div class="prose"><p class="muted">計画書では、ゲートの番号と段階の順番がずれています（P1 のゲートが G2、P2 のゲートが G1）。</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>ゲート</th><th>合格の条件（計画書）</th><th>結果</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G2</td><td>ランダムな配置で、お手本が安定して成功する（20 回中 90% 以上）</td><td><span class="badge done">✓ 合格</span> 20/20、カメラ 2 台つき</td></tr>
+      <tr><td class="id">G1</td><td>背景と物理形状が整合し、PiPER を含む RGB 画像を途切れずに取得できる。ピーク VRAM、画像の生成速度、欠損フレームを記録する</td><td><span class="badge done">✓ 合格</span> 20/20、見た目と当たり判定のずれ 1〜2 mm、GPU 4.4 GB、3.8 steps/s、欠損 0</td></tr>
+      <tr class="cur"><td class="id">G3</td><td>画像・関節・指令の時刻と単位がそろっている。保存した行動を再生してもタスクが成功する</td><td><span class="badge next">→ 次</span></td></tr>
+      <tr><td class="id">G4</td><td>（構成 B）課金の上限を設定し、100 step の実測から残りの学習時間を見積もる</td><td>—</td></tr>
+      <tr><td class="id">G5</td><td>学習していない条件で評価し、結果と失敗の動画を保存する</td><td>—</td></tr>
+      <tr><td class="id">G6</td><td>実機で、速度・関節・作業範囲の制限と非常停止、監視者をそろえる</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>計画書から変わったこと</h3>
+  <div class="cards c2">
+    <div class="card"><h4>順番：P2 を先に</h4><p>P1 が予定より早く終わったので、撮影と 3DGS（P2）を P3 より先に済ませました。「学習と評価は単純な背景から」という原則は、P4・P5 で守ります。</p></div>
+    <div class="card"><h4>撮影：LiDAR と ARKit を活用</h4><p>計画書では、スマホの動画から COLMAP でカメラ位置を推定し、基準マーカーで実寸を合わせる想定でした。実際は iPhone 16 Pro の LiDAR と ARKit のカメラ位置をそのまま使ったので、最初から実寸がそろい、マーカーは要りませんでした。LiDAR の深度は 3DGS の学習にも使っています。</p></div>
+    <div class="card"><h4>学習：構成 B に決定</h4><p>11/26 に、π0.5 をクラウドで LoRA 学習する構成 B に決めました。2080 Ti の PC が 11/30 の週に届く予定なので、そのとき構成 A（SmolVLA を手元で学習）と比べるかを検討します。</p></div>
+    <div class="card"><h4>新しく分かった課題</h4><p>3DGS の背景では、カメラの露出と照明の強さを合わせ直す必要がありました（10 章）。また、同じシード値でも、P1 と G1 では物体の配置が一致しませんでした。P5 で背景だけを変えて比べるために、P3 で対処します。</p></div>
+  </div>
+</section>
+
+<!-- ====================================================== 3 -->
 <section id="ui">
-  <div class="sec-head"><div class="eyebrow">2 · Isaac Sim GUI</div><h2>Isaac Sim の画面と基本操作</h2></div>
+  <div class="sec-head"><div class="eyebrow">3 · Isaac Sim GUI</div><h2>Isaac Sim の画面と基本操作</h2></div>
   <div class="prose">
     <p>ターミナルで次のように起動すると、下の画面が開きます。初回は描画の準備（シェーダーのコンパイル）に数分かかります。</p>
   </div>
@@ -273,7 +413,7 @@ isaacsim</pre></div>
 
   <figure>
     <div class="private-img" role="img" aria-label="Isaac Sim の画面。3DGS の部屋の机の上に PiPER と立方体とトレイが置かれている"><b>非公開の画像</b><span>Isaac Sim の画面。3DGS の部屋の机の上に PiPER と立方体とトレイが置かれている</span></div>
-    <figcaption>実際の画面です（このあと 4 章で作る「3DGS の部屋 ＋ PiPER」のシーン）。</figcaption>
+    <figcaption>実際の画面です（このあと 5 章で作る「3DGS の部屋 ＋ PiPER」のシーン）。</figcaption>
   </figure>
   <ul class="legend">
     <li><span class="k">1</span><span><b>ビューポート</b>：シーンを 3D で表示します。ここに見えているものが、カメラにもそのまま映ります。</span></li>
@@ -303,9 +443,9 @@ isaacsim</pre></div>
   </div>
 </section>
 
-<!-- ====================================================== 3 -->
+<!-- ====================================================== 4 -->
 <section id="gaussians">
-  <div class="sec-head"><div class="eyebrow">3 · Gaussian Splatting</div><h2>3DGS とは</h2></div>
+  <div class="sec-head"><div class="eyebrow">4 · Gaussian Splatting</div><h2>3DGS とは</h2></div>
   <div class="prose">
     <p>3DGS（3D Gaussian Splatting）は、景色を<strong>大量の小さな半透明の楕円体（ガウシアン）</strong>で表す方法です。ポリゴンで面を作るのではなく、色のついたぼんやりした粒を何百万個も重ねて、写真のような見た目を作ります。</p>
   </div>
@@ -345,9 +485,9 @@ isaacsim</pre></div>
   </div>
 </section>
 
-<!-- ====================================================== 4 -->
+<!-- ====================================================== 5 -->
 <section id="gs-import">
-  <div class="sec-head"><div class="eyebrow">4 · Import &amp; compose</div><h2>3DGS を Isaac Sim に取り込んで組み立てる</h2></div>
+  <div class="sec-head"><div class="eyebrow">5 · Import &amp; compose</div><h2>3DGS を Isaac Sim に取り込んで組み立てる</h2></div>
   <div class="prose">
     <h3>3DGS を開くとこう見える</h3>
     <p>3DGS のファイル（<code>.usdz</code>）を Content でダブルクリックすると開きます。下は NVIDIA の公式サンプル（iPhone で撮影した小部屋）を開いたところです。</p>
@@ -359,7 +499,7 @@ isaacsim</pre></div>
 
   <div class="note key"><div class="t">ファイルの種類</div>
     <p><strong>.usdz（ParticleField 形式）</strong>：Isaac Sim 6.2 の標準形式で、そのまま開けます。NVIDIA の 3DGRUT で作った 3DGS は、この形式で書き出せます。</p>
-    <p><strong>.ply（一般的な 3DGS の形式）</strong>：他のツールやスマホアプリで作ったものです。File → Import で .ply を選び、読み込み方式に「3D Gaussian Splat (Particle Field)」を選ぶと USD に変換されます。コマンドで変換することもできます（9 章）。</p>
+    <p><strong>.ply（一般的な 3DGS の形式）</strong>：他のツールやスマホアプリで作ったものです。File → Import で .ply を選び、読み込み方式に「3D Gaussian Splat (Particle Field)」を選ぶと USD に変換されます。コマンドで変換することもできます（12 章）。</p>
   </div>
 
   <h3>見た目と当たり判定を分けて重ねる</h3>
@@ -378,7 +518,7 @@ isaacsim</pre></div>
     <li><div><b>新しいシーンを作る</b>：File → New。</div></li>
     <li><div><b>3DGS を参照で追加</b>：Content から <code>.usdz</code> をビューポートへドラッグします。</div></li>
     <li><div><b>当たり判定の箱を置く</b>：Create → Shape → Cube で箱を作り、Property の Transform で机と同じ位置・大きさにします。Property の「＋ Add」から Physics → Collider を付け、Stage の目のアイコンで非表示にします。床も同じようにします。</div></li>
-    <li><div><b>PiPER と物体を追加</b>：PiPER の USD を参照で追加し（5 章）、物体は Create → Shape で作るか、別の USD を参照します。</div></li>
+    <li><div><b>PiPER と物体を追加</b>：PiPER の USD を参照で追加し（6 章）、物体は Create → Shape で作るか、別の USD を参照します。</div></li>
     <li><div><b>再生して確かめる</b>：▶ を押すと物理が動きます。物体が机の上に乗ったまま止まるか、ロボットが机にめり込まないかを見ます。</div></li>
     <li><div><b>保存</b>：File → Save As で自分のシーンとして保存します。3DGS や PiPER の元ファイルは書き換わりません。</div></li>
   </ol>
@@ -391,15 +531,15 @@ isaacsim</pre></div>
   </div>
   <div class="note warn"><div class="t">つまずきやすい点</div>
     <ul>
-      <li>3DGS は撮影時の明るさで光っているので、シミュレーションのライトを強くするとメッシュだけが明るくなり、浮いて見えます。メッシュ側のライトを弱めにして、見た目をそろえます。</li>
+      <li>3DGS は撮影時の明るさで光っているので、シミュレーションのライトを強くするとメッシュだけが明るくなり、浮いて見えます。メッシュ側のライトを弱めにして、見た目をそろえます。自分の部屋で試したときの具体的な合わせ方は 10 章にあります。</li>
       <li>ロボットの影は、見えない机の箱には落ちますが、3DGS には直接は落ちません。影の扱いは今後の課題です（未検証）。</li>
     </ul>
   </div>
 </section>
 
-<!-- ====================================================== 5 -->
+<!-- ====================================================== 6 -->
 <section id="piper">
-  <div class="sec-head"><div class="eyebrow">5 · Robot</div><h2>PiPER の取り込み</h2></div>
+  <div class="sec-head"><div class="eyebrow">6 · Robot</div><h2>PiPER の取り込み</h2></div>
   <div class="prose">
     <p>AgileX が公開している <code>piper_isaac_sim</code> に、PiPER の USD が入っています。複数のファイルのうち、<strong>手首に RealSense カメラの台が付いた標準 PiPER</strong>（<code>piper_description_v100_realsense_camera_v2.usd</code>）を使います。ロボット本体だけが入っているので、自分のシーンへ参照で追加しやすいファイルです。</p>
   </div>
@@ -492,9 +632,9 @@ isaacsim</pre></div>
   </div>
 </section>
 
-<!-- ====================================================== 6 -->
+<!-- ====================================================== 7 -->
 <section id="isaaclab">
-  <div class="sec-head"><div class="eyebrow">6 · Isaac Lab</div><h2>Isaac Lab で学習環境にする（P1）</h2></div>
+  <div class="sec-head"><div class="eyebrow">7 · Isaac Lab</div><h2>Isaac Lab で学習環境にする（P1）</h2></div>
   <div class="prose">
     <p>Isaac Sim で組んだシーンを、AI の学習やお手本作りに使える形にするのが Isaac Lab です。「毎回どこから始めるか」「何を見せるか」「何を指示として受け取るか」「いつ終わるか」を決め、何度でも自動で繰り返せるようにします。</p>
   </div>
@@ -574,9 +714,9 @@ isaacsim</pre></div>
   </div>
 </section>
 
-<!-- ====================================================== 7 -->
+<!-- ====================================================== 8 -->
 <section id="expert">
-  <div class="sec-head"><div class="eyebrow">7 · Scripted expert</div><h2>教師（お手本）を作る</h2></div>
+  <div class="sec-head"><div class="eyebrow">8 · Scripted expert</div><h2>教師（お手本）を作る</h2></div>
   <div class="prose">
     <p>AI に覚えさせるには、成功した操作の例がたくさん必要です。人が操作する代わりに、<strong>正解の位置を知っているプログラム</strong>にお手本を作らせます。お手本は次の段取りを順に進めます。</p>
   </div>
@@ -627,9 +767,238 @@ isaacsim</pre></div>
   </div>
 </section>
 
-<!-- ====================================================== 8 -->
+<!-- ====================================================== 9 -->
+<section id="p2">
+  <div class="sec-head"><div class="eyebrow">9 · Real → Sim</div><h2>自分の部屋を 3DGS にする（P2）</h2></div>
+  <div class="prose">
+    <p>5 章では NVIDIA のサンプルを使いました。P2 では同じことを、<strong>自分の部屋のローテーブル</strong>で行いました。iPhone 16 Pro を持ってテーブルの周りを 39 秒ほど歩きながら撮影し、そこから 3DGS を作って Isaac Sim に取り込んでいます。</p>
+  </div>
+  <div class="diagram">
+    <svg viewBox="0 0 860 190" role="img" aria-label="撮影から Isaac Sim までの流れ：撮影、選別と下ごしらえ、3DGS の学習、Isaac への取り込み、G1">
+      <defs><marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" class="fill-ac"/></marker></defs>
+      <g font-size="12.5">
+        <rect x="8" y="20" width="152" height="150" rx="12" class="box"/>
+        <text x="84" y="46" text-anchor="middle" font-weight="700" font-size="14">① 撮影</text>
+        <text x="20" y="72">iPhone 16 Pro</text>
+        <text x="20" y="92" class="m">Stray Scanner</text>
+        <text x="20" y="116">写真＋LiDAR 深度</text>
+        <text x="20" y="136">＋カメラ位置</text>
+        <text x="20" y="158" class="m">39 秒・2,321 コマ</text>
+
+        <rect x="180" y="20" width="152" height="150" rx="12" class="box"/>
+        <text x="256" y="46" text-anchor="middle" font-weight="700" font-size="14">② 下ごしらえ</text>
+        <text x="192" y="72">ぶれの少ない</text>
+        <text x="192" y="92">197 コマを選ぶ</text>
+        <text x="192" y="116">LiDAR で部屋の形</text>
+        <text x="192" y="136">床と天板を検出</text>
+        <text x="192" y="158" class="m">床を高さ 0 に</text>
+
+        <rect x="352" y="20" width="152" height="150" rx="12" class="box-ac"/>
+        <text x="428" y="46" text-anchor="middle" font-weight="700" font-size="14">③ 3DGS の学習</text>
+        <text x="364" y="72">3DGRUT</text>
+        <text x="364" y="92" class="m">（3DGUT＋MCMC）</text>
+        <text x="364" y="116">LiDAR 深度で</text>
+        <text x="364" y="136">形も教える</text>
+        <text x="364" y="158" class="m">約 1 時間・100 万粒</text>
+
+        <rect x="524" y="20" width="152" height="150" rx="12" class="box-ac"/>
+        <text x="600" y="46" text-anchor="middle" font-weight="700" font-size="14">④ Isaac へ</text>
+        <text x="536" y="72">PLY → USD</text>
+        <text x="536" y="92" class="m">room.usda</text>
+        <text x="536" y="116">座標を合わせ、</text>
+        <text x="536" y="136">描画を設定</text>
+        <text x="536" y="158" class="m">splat_to_isaac.py</text>
+
+        <rect x="696" y="20" width="156" height="150" rx="12" class="box-ok"/>
+        <text x="774" y="46" text-anchor="middle" font-weight="700" font-size="14">⑤ G1</text>
+        <text x="708" y="72">天板に作業セル</text>
+        <text x="708" y="92">見えない当たり判定</text>
+        <text x="708" y="116">お手本を 20 回</text>
+        <text x="708" y="136" class="tx-ok" font-weight="700">20/20 成功</text>
+        <text x="708" y="158" class="m">10 章</text>
+      </g>
+      <line x1="161" y1="95" x2="177" y2="95" class="ln-ac" marker-end="url(#arr5)"/>
+      <line x1="333" y1="95" x2="349" y2="95" class="ln-ac" marker-end="url(#arr5)"/>
+      <line x1="505" y1="95" x2="521" y2="95" class="ln-ac" marker-end="url(#arr5)"/>
+      <line x1="677" y1="95" x2="693" y2="95" class="ln-ac" marker-end="url(#arr5)"/>
+    </svg>
+  </div>
+
+  <h3>iPhone で記録したもの</h3>
+  <figure><div class="private-img" role="img" aria-label="撮影の 1 コマ。左が写真、中央が LiDAR の深度画像、右が深度の信頼度"><b>非公開の画像</b><span>撮影の 1 コマ。左が写真、中央が LiDAR の深度画像、右が深度の信頼度</span></div><figcaption>撮影の 1 コマです。<b>左</b>：写真（1920×1440）。<b>中</b>：LiDAR の深度（256×192。赤いほど近い）。<b>右</b>：深度の信頼度（白いほど高い）。コマごとに、そのときのカメラの位置と向き（ARKit）も記録されます。このため、写真からカメラの位置を推定し直す必要がなく、最初から実寸（メートル）でそろっています。</figcaption></figure>
+  <div class="grid2">
+    <figure><div class="private-img" role="img" aria-label="LiDAR から作った部屋のメッシュを真上から見た画像。天板が緑色で示されている"><b>非公開の画像</b><span>LiDAR から作った部屋のメッシュを真上から見た画像。天板が緑色で示されている</span></div><figcaption>LiDAR の深度をつなげて作った部屋の形（真上から）。<b>緑</b>は自動で見つけた天板で、0.96 × 0.47 m、床からの高さは 31.3 cm です。床が高さ 0 になるように座標をそろえ、この天板の平面を当たり判定と位置合わせの基準にします。</figcaption></figure>
+    <div>
+      <div class="tbl" style="margin-top:0"><table style="min-width:0">
+        <thead><tr><th>3DGS の学習</th><th>値</th></tr></thead>
+        <tbody>
+          <tr><td>学習に使った写真</td><td class="num">197 枚（960×720）</td></tr>
+          <tr><td>学習時間（RTX 4060 Laptop）</td><td class="num">約 1 時間</td></tr>
+          <tr><td>ガウシアン（粒）の数</td><td class="num">100 万個（上限）</td></tr>
+          <tr><td>写真との一致度（テスト 25 枚）</td><td class="num">29.1 dB</td></tr>
+          <tr><td>LiDAR との距離の差（中央値）</td><td class="num">0.6 cm</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted" style="font-size:.86rem">写真との一致度は PSNR（13 章）です。学習に使っていない 8 枚に 1 枚の写真で測りました。</p>
+    </div>
+  </div>
+
+  <h3>LiDAR の深度で「形」も教える</h3>
+  <div class="prose">
+    <p>写真だけで学習すると、見た目は写真に近くても、形がでたらめになることがあります。今回は、つやのある床に映った反射を「床の下にある物」として覚えていました。ロボットのカメラは撮影した位置から外れたところに来るので、形が崩れていると、そこからの見た目も崩れます。</p>
+    <p>そこで、3DGS の学習に LiDAR の深度を答えとして加えました（3DGRUT に深度ロスを追加）。</p>
+  </div>
+  <figure><div class="private-img" role="img" aria-label="同じ視点の比較。上段は色、下段は深度。左が写真と LiDAR、中央が写真だけで学習、右が LiDAR 深度も使って学習"><b>非公開の画像</b><span>同じ視点の比較。上段は色、下段は深度。左が写真と LiDAR、中央が写真だけで学習、右が LiDAR 深度も使って学習</span></div><figcaption>学習に使っていない同じ視点での比較です（<b>上</b>：色、<b>下</b>：距離。青いほど近く、赤いほど遠い）。<b>左</b>：写真と LiDAR（黒は測れなかったところ）。<b>中</b>：写真だけで学習。色は写真とほとんど同じですが、床に赤い斑点があり、反射を床の奥にある物として覚えています。<b>右</b>：LiDAR の深度も使って学習。床が平らになっています。</figcaption></figure>
+  <div class="chart" data-chart>
+    <div class="ct">LiDAR との差が 2 cm 以内に収まる画素の割合</div>
+    <div class="cs">テスト 25 枚の平均。高いほど、3DGS の形が実物に近い</div>
+    <svg viewBox="0 0 760 116" role="img" aria-label="写真だけで学習 18%、LiDAR 深度も使って学習 91%">
+      <g class="grid"><line x1="180" y1="8" x2="180" y2="88"/><line x1="310" y1="8" x2="310" y2="88"/><line x1="440" y1="8" x2="440" y2="88"/><line x1="570" y1="8" x2="570" y2="88"/><line x1="700" y1="8" x2="700" y2="88"/></g>
+      <rect class="hit" x="0" y="12" width="760" height="32" data-tip="写真だけで学習：18%（距離の差の中央値 10.8 cm）"/>
+      <rect class="hit" x="0" y="52" width="760" height="32" data-tip="LiDAR 深度も使う：91%（距離の差の中央値 0.6 cm）"/>
+      <g font-size="12" class="m" text-anchor="middle"><text x="180" y="106">0%</text><text x="310" y="106">25%</text><text x="440" y="106">50%</text><text x="570" y="106">75%</text><text x="700" y="106">100%</text></g>
+      <g font-size="13">
+        <text x="168" y="33" text-anchor="end">写真だけで学習</text>
+        <text x="168" y="73" text-anchor="end">LiDAR 深度も使う</text>
+      </g>
+      <path class="bar ctx" d="M180 16 h89.6 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-89.6 z"/>
+      <path class="bar" d="M180 56 h469.7 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-469.7 z"/>
+      <g font-size="13" font-weight="700"><text x="282" y="33">18%</text><text x="662" y="73">91%</text></g>
+    </svg>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>テスト 25 枚</th><th>写真だけ</th><th>LiDAR 深度も使う（採用）</th></tr></thead>
+    <tbody>
+      <tr><td>LiDAR との距離の差（中央値）</td><td class="num">10.8 cm</td><td class="num"><b>0.6 cm</b></td></tr>
+      <tr><td>差が 2 cm 以内 / 5 cm 以内の画素</td><td class="num">18% / 38%</td><td class="num"><b>91% / 99%</b></td></tr>
+      <tr><td>表面より手前に浮いた粒（5 cm 超）</td><td class="num">11%</td><td class="num"><b>0.3%</b></td></tr>
+      <tr><td>写真との一致度（3DGRUT の描画）</td><td class="num">29.7 dB</td><td class="num">29.1 dB</td></tr>
+      <tr><td>写真との一致度（Isaac の描画）</td><td class="num">25.8 dB</td><td class="num">24.8 dB</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>写真との一致度は少し下がりますが、テストの写真は撮影の軌跡の途中から選んでいるので、写真だけの学習に有利な比べ方です。撮影した位置から離れると、差がはっきり出ます。</p>
+  </div>
+  <figure><div class="private-img" role="img" aria-label="撮影していない高い位置から見た部屋。左は床に紫のムラがあり、右はきれい"><b>非公開の画像</b><span>撮影していない高い位置から見た部屋。左は床に紫のムラがあり、右はきれい</span></div><figcaption>撮影していない高さ（撮影範囲より 1.3 m 上）から見た部屋です。<b>左</b>：写真だけで学習。床に紫のムラが出ます。<b>右</b>：LiDAR の深度も使って学習。天板の赤い立方体（5 cm）は、位置合わせの確認用に置いたものです。</figcaption></figure>
+
+  <h3>Isaac Sim に取り込む</h3>
+  <div class="prose">
+    <p>3DGRUT が書き出した PLY を USD に変換し、床が高さ 0 になるよう座標をそろえた <code>room.usda</code> を作ります（<code>tools/splat_to_isaac.py</code>）。GUI で開くときは <code>tools/open_room.py</code> を使います（12 章）。</p>
+  </div>
+  <figure><div class="private-img" role="img" aria-label="同じ視点の写真、Isaac Sim の描画、3DGRUT の描画を並べた画像"><b>非公開の画像</b><span>同じ視点の写真、Isaac Sim の描画、3DGRUT の描画を並べた画像</span></div><figcaption>学習に使っていない同じ視点です。<b>左</b>：写真。<b>中</b>：Isaac Sim の描画。<b>右</b>：3DGRUT 自身の描画。Isaac の描画は床の反射が弱く、少し粒っぽくなります（写真との一致度で平均約 4 dB 低い）。3DGRUT と Isaac の描き方の違いによるものと考えていますが、原因はまだ特定できていません。</figcaption></figure>
+  <div class="note warn"><div class="t">つまずいた点</div>
+    <ul>
+      <li><strong>素の Isaac Sim で <code>room.usda</code> を開いても、何も映らない。</strong>3DGS 用の拡張機能が読み込まれていないためです。<code>tools/open_room.py</code> は、拡張機能を有効にしてから開きます。</li>
+      <li><strong>LiDAR 深度で学習したモデルだけ、Isaac で白いモヤが出た。</strong>中心が画面の外にある大きな粒を、3DGRUT は描かないので学習されません。一方、Isaac は描きます。学習時の設定（<code>ut_in_image_margin_factor</code>）を 1.0 に広げて解決しました。</li>
+      <li><strong>2 倍の解像度（1920×1440）で学習しても、くっきりしなかった</strong>（+0.1 dB、学習は 2 時間）。ぼやける原因は、カメラ位置の小さな誤差か粒の数の上限だと考えています（未検証）。当面は 960×720 で学習します。</li>
+    </ul>
+  </div>
+
+  <h3>次に撮影するときのコツ</h3>
+  <div class="cards">
+    <div class="card"><h4>天板に寄ったカットを足す</h4><p>手首カメラは天板の 10〜40 cm 上から見下ろします。今回はその距離の写真がなく、手首カメラの映像がぼやけました。天板の上 20〜40 cm から見下ろすカットを足します。</p></div>
+    <div class="card"><h4>撮影の薄い場所</h4><p>テーブルの下と窓際は、撮影が少なく崩れやすい場所でした。ロボットのカメラに映る範囲は、いろいろな角度から撮ります。</p></div>
+    <div class="card"><h4>動かす物は片付ける</h4><p>撮影時にあった物は背景に焼き込まれます。ロボットに扱わせる物は、別の部品として後から置きます（4 章）。</p></div>
+  </div>
+</section>
+
+<!-- ====================================================== 10 -->
+<section id="g1">
+  <div class="sec-head"><div class="eyebrow">10 · Gate G1</div><h2>部屋の机で PiPER を動かす（G1）</h2></div>
+  <div class="prose">
+    <p>P1 の作業セル（PiPER、立方体、トレイ、カメラ 2 台、お手本）を、そのまま部屋のローテーブルの上に置きました。ランダムな配置で 20 回動かし、ゲート G1 に合格しました。</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span class="v">20<small>/ 20</small></span><span class="l">お手本の成功</span><span class="s">P1 の作業台と同じ</span></div>
+    <div class="kpi"><span class="v">1〜2<small>mm</small></span><span class="l">見た目と当たり判定のずれ</span><span class="s">天板 1 mm 未満、床 2 mm</span></div>
+    <div class="kpi"><span class="v">4.4<small>GB</small></span><span class="l">GPU メモリの最大</span><span class="s">8 GB 中</span></div>
+    <div class="kpi"><span class="v">0</span><span class="l">欠損フレーム</span><span class="s">各カメラ 2,153 枚中</span></div>
+    <div class="kpi"><span class="v">3.8<small>steps/s</small></span><span class="l">処理の速さ</span><span class="s">P1 は 9.9。3DGS の描画のぶん遅い</span></div>
+  </div>
+  <figure><div class="private-img" role="img" aria-label="部屋の机の上で PiPER が赤い立方体をトレイへ運ぶ 1 エピソード。上段が固定カメラ、下段が手首カメラ"><b>非公開の画像</b><span>部屋の机の上で PiPER が赤い立方体をトレイへ運ぶ 1 エピソード。上段が固定カメラ、下段が手首カメラ</span></div><figcaption>1 エピソードの流れです（左から、開始、つかむ、運ぶ、置いた後）。<b>上</b>：固定カメラ。<b>下</b>：手首カメラ。背景は 3DGS で、ロボット・立方体・トレイは普通の部品です。</figcaption></figure>
+
+  <h3>組み立て方</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 860 372" role="img" aria-label="天板を真上から見た配置図。PiPER は窓側の端から 8 cm、+X は天板の長辺に沿って固定カメラの方向。立方体とトレイはロボットの前に置かれる。">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+      <rect x="22" y="60" width="12" height="296" rx="3" fill="var(--sheet)" stroke="var(--line)"/>
+      <text x="28" y="48" text-anchor="middle" font-size="12.5" class="m">窓</text>
+      <rect x="85" y="76" width="536" height="264" rx="6" class="box" stroke-dasharray="7 4"/>
+      <text x="611" y="328" text-anchor="end" font-size="12.5" class="m">天板 0.96 × 0.47 m ＝ 見えない当たり判定の板</text>
+      <rect x="242" y="102" width="67" height="73" rx="4" class="dash"/>
+      <text x="275" y="95" text-anchor="middle" font-size="12">立方体の範囲</text>
+      <rect x="227" y="244" width="86" height="62" rx="4" class="dash-warn"/>
+      <text x="270" y="322" text-anchor="middle" font-size="12">トレイの範囲</text>
+      <g stroke-width="3">
+        <line x1="130" y1="180" x2="205" y2="180" class="ax-x" marker-end="url(#ah2)"/>
+        <line x1="130" y1="180" x2="130" y2="120" class="ax-y" marker-end="url(#ah2)"/>
+      </g>
+      <text x="196" y="170" font-size="12.5" class="tx-x" font-weight="700">+X</text>
+      <text x="138" y="122" font-size="12.5" class="tx-y" font-weight="700">+Y</text>
+      <circle cx="130" cy="180" r="18" class="box-ac"/>
+      <text x="130" y="222" text-anchor="middle" font-size="12.5" font-weight="700">PiPER</text>
+      <text x="130" y="240" text-anchor="middle" font-size="11.5" class="m">原点・高さ 0</text>
+      <line x1="85" y1="356" x2="130" y2="356" class="stroke-fg" stroke-width="1.2"/>
+      <line x1="85" y1="350" x2="85" y2="362" class="stroke-fg" stroke-width="1.2"/><line x1="130" y1="350" x2="130" y2="362" class="stroke-fg" stroke-width="1.2"/>
+      <text x="140" y="361" font-size="11.5" class="m">8 cm</text>
+      <rect x="652" y="168" width="28" height="24" rx="4" class="box-ac"/>
+      <path d="M652 172 L636 164 L636 196 L652 188 z" class="box-ac"/>
+      <line x1="630" y1="180" x2="560" y2="180" class="ln" stroke-dasharray="4 3" marker-end="url(#ah2)"/>
+      <text x="666" y="150" text-anchor="middle" font-size="12.5" font-weight="700">固定カメラ</text>
+      <text x="666" y="214" text-anchor="middle" font-size="11.5" class="m">高さ 55 cm</text>
+      <g font-size="12.5">
+        <text x="712" y="96" font-weight="700">変えないもの</text>
+        <text x="712" y="118">座標・配置の範囲</text>
+        <text x="712" y="138">カメラ・お手本</text>
+        <text x="712" y="176" font-weight="700">動かすもの</text>
+        <text x="712" y="198">部屋の 3DGS</text>
+        <text x="712" y="218" class="m">天板が高さ 0、</text>
+        <text x="712" y="238" class="m">長辺が +X に</text>
+        <text x="712" y="258" class="m">なるよう回転・移動</text>
+      </g>
+    </svg>
+  </div>
+  <ul class="prose">
+    <li><strong>座標は P1 のまま</strong>（天板が高さ 0、PiPER の土台が原点で +X を向く）にして、部屋の 3DGS のほうを回転・移動して天板を合わせました。お手本やカメラの設定を一切変えずに済み、P5 では背景だけを入れ替えて比べられます。</li>
+    <li><strong>当たり判定</strong>は、LiDAR で見つけた天板の平面から作った見えない板（厚さ 3 cm）と床です。3DGS の天板との高さの差は 1 mm 未満、床は 2 mm でした。見た目は 3DGS だけが担当するので、二重に描かれることはありません。</li>
+    <li><strong>PiPER は天板の窓側の端</strong>（端から 8 cm）に置きました。固定カメラは窓の方を向きます。反対側に置くと、固定カメラの背景が撮影の少ない壁になり、白いモヤが目立ちました。</li>
+  </ul>
+  <figure><div class="private-img" role="img" aria-label="上段は P1 の単純な作業台、下段は部屋の 3DGS。左が固定カメラ、右が手首カメラ。どちらも立方体をつかむ瞬間"><b>非公開の画像</b><span>上段は P1 の単純な作業台、下段は部屋の 3DGS。左が固定カメラ、右が手首カメラ。どちらも立方体をつかむ瞬間</span></div><figcaption>つかむ瞬間の比較です。<b>上</b>：P1 の単純な作業台。<b>下</b>：部屋の 3DGS。<b>左</b>が固定カメラ、<b>右</b>が手首カメラです。ロボットと立方体の見え方は同じで、背景だけが変わります。手首カメラの背景がぼやけているのは、天板に寄った写真がないためです（9 章）。</figcaption></figure>
+
+  <h3>つまずいた点：ロボットが真っ白になる</h3>
+  <div class="grid2">
+    <figure><div class="private-img" role="img" aria-label="上段は直す前でロボットと物体が白く飛んでいる。下段は直した後"><b>非公開の画像</b><span>上段は直す前でロボットと物体が白く飛んでいる。下段は直した後</span></div><figcaption><b>上</b>：直す前。ロボット、立方体、トレイが白く飛んでいます。<b>下</b>：ライトと環境光を合わせた後です。</figcaption></figure>
+    <div>
+      <ol class="steps" style="margin-top:0">
+        <li><div>3DGS は撮影した色をそのまま出すので、カメラの露出を<b>「補正なし」</b>にする必要があります。</div></li>
+        <li><div>ところが P1 のカメラは Isaac 標準の露出（F 値 5、露光 0.02 秒）で、ライトに照らされた物は<b>約 1/1,134 の明るさ</b>で写っていました。</div></li>
+        <li><div>露出を補正なしにすると、ロボットや物体だけが約 1,134 倍明るくなり、真っ白になります。</div></li>
+        <li><div>対策として、<b>すべての光を 1/1,134</b>（8.82 × 10<sup>−4</sup> 倍）にしました。ドームライトと太陽光に加えて、Isaac の<b>環境光</b>の設定（<code>/rtx/sceneDb/ambientLightIntensity</code>）も下げます。これを忘れると、ライトをいくら暗くしても白いままです。</div></li>
+        <li><div>単純な作業台で確かめると、P1 の画像と 40〜45 dB で一致しました。見た目では区別できません。</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>残っている課題</h3>
+  <div class="cards c2">
+    <div class="card"><h4>照明が部屋と合っていない</h4><p>ライトの向きと強さは P1 のままです。実際の部屋は窓からの逆光なので、ロボットの影の向きなどが実物と違います。P3 で照明をランダムに変え、照明の違いに強い AI にすることで対処する予定です。</p></div>
+    <div class="card"><h4>手首カメラの背景がぼやける</h4><p>天板に寄った写真がないためです。撮り直せば改善する見込みです（9 章のコツ）。</p></div>
+    <div class="card"><h4>部屋は 1 つだけ</h4><p>天板と合うのは 0 番の環境だけです。カメラ付きの収録は 1 環境ずつ行います。</p></div>
+    <div class="card"><h4>同じシードでも配置が違う</h4><p>同じシード値（0）で動かしても、P1（11/26）と G1 で立方体とトレイの位置が一致しませんでした（原因は未調査）。P5 で背景だけを変えて比べるには、各エピソードの初期配置を保存して、そのとおりに置き直す仕組みが要ります。</p></div>
+  </div>
+</section>
+
+<!-- ====================================================== 11 -->
 <section id="roadmap">
-  <div class="sec-head"><div class="eyebrow">8 · Next</div><h2>今後の計画</h2></div>
+  <div class="sec-head"><div class="eyebrow">11 · Next</div><h2>これからの計画</h2></div>
+  <div class="prose"><p>計画書の順番どおり P3 から進めます。次の流れは、計画書の原則（学習と評価は単純な背景から）と、ここまでの結果を合わせた提案です。</p></div>
+  <div class="flow">
+    <span class="s grip">P3 収録：単純な作業台＋部屋</span><span class="ar">→</span>
+    <span class="s">G3 再生して確認</span><span class="ar">→</span>
+    <span class="s">P4 π0.5 を学習（まず単純な作業台）</span><span class="ar">→</span>
+    <span class="s">P5 評価：背景を入れ替えて比較</span><span class="ar">→</span>
+    <span class="s">P6 実機</span>
+  </div>
 
   <h3>P3：お手本をデータにする</h3>
   <div class="diagram">
@@ -647,10 +1016,30 @@ isaacsim</pre></div>
     </svg>
   </div>
   <ul class="prose">
-    <li>お手本で 100〜300 回分を集め、LeRobot の形式で保存します。</li>
-    <li><strong>G3</strong>：保存した行動だけを再生しても成功するか、画像と動作の時刻がずれていないかを確かめます。</li>
-    <li>立方体の色を 2 種類（赤・黄）にして指示文も変えます。照明やカメラ位置も少しずつ変え、見た目の違いに強い AI にします。</li>
+    <li>お手本で 100〜300 エピソードを集め、LeRobot の形式で保存します。正解の位置は別のログに分け、AI の入力には入れません。</li>
+    <li><strong>単純な作業台と部屋の両方で、同じ初期配置を使って収録します</strong>（提案）。初期配置をエピソードごとに保存して、置き直せるようにします（10 章の「同じシードでも配置が違う」への対処）。</li>
+    <li><strong>G3</strong>：保存した行動だけを再生しても成功するか、画像と動作の時刻や単位がずれていないかを確かめます。</li>
+    <li>立方体の色を 2 種類（赤・黄）にして、指示文も変えます。照明の向きと強さ、カメラの位置も少しずつ変えます。部屋の照明と合っていない問題も、照明のランダム化で吸収することを狙います。</li>
+    <li>データは学習用・検証用・テスト用に、エピソード単位で 80 / 10 / 10 に分けます。</li>
   </ul>
+  <div class="chart" data-chart>
+    <div class="ct">300 エピソードの収録にかかる時間（見積もり）</div>
+    <div class="cs">20 エピソードの実測（1 エピソードあたり P1 10.6 秒、G1 28.5 秒）から計算</div>
+    <svg viewBox="0 0 760 116" role="img" aria-label="単純な作業台は約 53 分、部屋の 3DGS は約 2 時間 23 分">
+      <g class="grid"><line x1="180" y1="8" x2="180" y2="88"/><line x1="353.3" y1="8" x2="353.3" y2="88"/><line x1="526.7" y1="8" x2="526.7" y2="88"/><line x1="700" y1="8" x2="700" y2="88"/></g>
+      <rect class="hit" x="0" y="12" width="760" height="32" data-tip="単純な作業台：10.6 秒 × 300 ＝ 約 53 分"/>
+      <rect class="hit" x="0" y="52" width="760" height="32" data-tip="部屋の 3DGS：28.5 秒 × 300 ＝ 約 2 時間 23 分"/>
+      <g font-size="12" class="m" text-anchor="middle"><text x="180" y="106">0</text><text x="353.3" y="106">1 時間</text><text x="526.7" y="106">2 時間</text><text x="700" y="106">3 時間</text></g>
+      <g font-size="13">
+        <text x="168" y="33" text-anchor="end">単純な作業台</text>
+        <text x="168" y="73" text-anchor="end">部屋の 3DGS</text>
+      </g>
+      <path class="bar ctx" d="M180 16 h148.9 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-148.9 z"/>
+      <path class="bar" d="M180 56 h407.8 a4 4 0 0 1 4 4 v16 a4 4 0 0 1 -4 4 h-407.8 z"/>
+      <g font-size="13" font-weight="700"><text x="341" y="33">約 53 分</text><text x="600" y="73">約 2 時間 23 分</text></g>
+    </svg>
+  </div>
+  <div class="prose"><p>部屋の背景は 3DGS の描画のぶん遅くなりますが、両方合わせても 3 時間あまりで、寝ている間に回せる長さです。</p></div>
 
   <h3>P4：π0.5 をクラウドで追加学習（構成 B）</h3>
   <div class="diagram">
@@ -677,20 +1066,21 @@ isaacsim</pre></div>
   </div>
   <div class="prose">
     <p>LoRA は、大きな AI の本体はほぼそのままにして、小さな追加部分だけを学習する方法です。少ない計算資源とデータで、PiPER とこの作業向けに調整できます。</p>
+    <p>まず 100 step だけ学習して、GPU メモリ、速度、保存と復元を確かめ、残りの時間と費用を見積もります（G4）。課金の上限は学習を始める前に設定します。</p>
   </div>
 
   <h3>P5 以降</h3>
-  <div class="cards">
-    <div class="card"><h4>P5 評価</h4><p>学習した AI に、見たことのない配置・色・照明で作業させ、成功率と失敗の種類を数えます。お手本と比べて、どこが弱いかを見ます。</p></div>
-    <div class="card"><h4>P2 現場の 3DGS</h4><p>現場を撮影して 3DGS を作り（4 章と同じ流れ）、背景を差し替えます。単純な背景との成功率の差で、写実的な背景の効果を確かめます。</p></div>
+  <div class="cards c2">
+    <div class="card"><h4>P5 評価</h4><p>学習した AI に、見たことのない配置・色・照明で作業させ、成功率と失敗の種類を数えます。単純な作業台と部屋の 3DGS を同じ初期配置で比べ、写実的な背景の効果も確かめます。</p></div>
     <div class="card"><h4>P6 実機</h4><p>まず AI を使わずに、ゆっくりした既知の動きで、指令の向きと単位を確かめます。次にカメラの位置合わせと関節の強さの調整を行い、安全装置をそろえてから AI をつなぎます。</p></div>
-    <div class="card"><h4>2080 Ti が届いたら</h4><p>手元で小さな AI（SmolVLA）を学習して π0.5 と比べるか、π0.5 の推論だけを手元で動かせないか試します。現場の 3DGS づくりに使う選択肢もあります。</p></div>
+    <div class="card"><h4>2080 Ti が届いたら（11/30 の週）</h4><p>手元で小さな AI（SmolVLA）を学習して π0.5 と比べるか、π0.5 の推論だけを手元で動かせないか試します。3DGS の学習に使う選択肢もあります。</p></div>
+    <div class="card"><h4>部屋の撮り直し（任意）</h4><p>天板に寄ったカットを足すと、手首カメラの映像がくっきりする見込みです。撮影から G1 までの手順はスクリプトにまとめてあり、学習の 1 時間を含めて半日ほどで作り直せる見込みです。</p></div>
   </div>
 </section>
 
-<!-- ====================================================== 9 -->
+<!-- ====================================================== 12 -->
 <section id="commands">
-  <div class="sec-head"><div class="eyebrow">9 · Commands</div><h2>よく使うコマンド</h2></div>
+  <div class="sec-head"><div class="eyebrow">12 · Commands</div><h2>よく使うコマンド</h2></div>
   <div class="prose"><p>どれも、先に Isaac の仮想環境を有効にしてから実行します。前回の Isaac が残っているとメモリが足りなくなるので、<code>pgrep -af isaac</code> で残っていないか確認する習慣をつけると安心です。</p></div>
   <div class="code"><button type="button" class="copy">コピー</button><pre>source ~/dev/isaacsim/env_isaacsim/bin/activate
 export OMNI_KIT_ACCEPT_EULA=YES
@@ -700,6 +1090,17 @@ cd ~/dev/real2sim2real</pre></div>
   <h4>お手本を動画に残す（GUI なし）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>python scripts/p1_expert.py --episodes 3 --video 3 --out runs/video
 # runs/video/episode_000.mp4（左：固定カメラ、右：手首カメラ）</pre></div>
+  <h4>部屋の 3DGS を GUI で見る</h4>
+  <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
+DISPLAY=:1 python tools/open_room.py $M/usd/room.usda --cube
+# Remote-SSH から実行すると、ノート PC 本体の画面に開く（起動に約 1 分）</pre></div>
+  <h4>部屋の机でお手本を動かして動画に残す（G1 と同じ構成）</h4>
+  <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
+python scripts/p1_expert.py --episodes 3 --video 3 --out runs/room_video --headless \
+    --room $M/usd/room.usda --room_report data/stray/231d19a661_pc/derived/report.json --room_end 1
+# --room を外すと、P1 の単純な作業台で動く</pre></div>
+  <h4>3DGS を作り直す</h4>
+  <div class="prose"><p>撮影データの切り出しから学習、USD への変換までの手順は、<code>docs/P2_3dgs.md</code> の最初にまとめています。</p></div>
   <h4>手持ちの 3DGS（.ply）を USD に変換する</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>GS=$(ls -d ~/dev/isaacsim/env_isaacsim/lib/python3.12/site-packages/isaacsim/extscache/omni.kit.converter.gsplat-*/pip_prebundle)
 PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --up-axis Z
@@ -707,18 +1108,20 @@ PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --u
   <div class="prose">
     <h4>ファイルの場所</h4>
     <ul>
-      <li><code>~/dev/real2sim2real/r2s2r/</code>：PiPER の設定、環境、お手本のコード</li>
-      <li><code>~/dev/real2sim2real/docs/</code>：このページ、詳細な記録（<code>P0_env.md</code>、<code>P1_expert.md</code>。数値はこちら）</li>
-      <li><code>~/dev/real2sim2real/tools/</code>：このページの画像を作ったスクリプト</li>
+      <li><code>~/dev/real2sim2real/r2s2r/</code>：PiPER の設定、環境、お手本、部屋の配置（<code>room.py</code>）のコード</li>
+      <li><code>~/dev/real2sim2real/docs/</code>：このページ、詳細な記録（<code>P0_env.md</code>、<code>P1_expert.md</code>、<code>P2_3dgs.md</code>、<code>P2_G1.md</code>。数値はこちら）</li>
+      <li><code>~/dev/real2sim2real/tools/</code>：撮影データの変換、3DGS の取り込み、このページの画像を作ったスクリプト</li>
+      <li><code>~/dev/real2sim2real/data/stray/</code>：iPhone（Stray Scanner）で撮った部屋のデータ</li>
+      <li><code>~/dev/real2sim2real/runs/3dgrut/</code>：3DGS の学習結果と <code>room.usda</code></li>
       <li><code>~/dev/real2sim2real/data/nurec/</code>：NVIDIA 公式の 3DGS サンプル</li>
       <li><code>~/dev/real2sim2real/third_party/</code>：PiPER の公式ファイル（Isaac 用 USD、SDK、ROS）</li>
     </ul>
   </div>
 </section>
 
-<!-- ====================================================== 10 -->
+<!-- ====================================================== 13 -->
 <section id="glossary">
-  <div class="sec-head"><div class="eyebrow">10 · Glossary</div><h2>用語集</h2></div>
+  <div class="sec-head"><div class="eyebrow">13 · Glossary</div><h2>用語集</h2></div>
   <dl class="gloss">
     <dt>3DGS</dt><dd>3D Gaussian Splatting。大量の半透明の粒で景色を写真のように再現する方法。</dd>
     <dt>USD / USDZ</dt><dd>シーンを記述するファイル形式。USDZ は関連ファイルを 1 つにまとめたもの。</dd>
@@ -735,6 +1138,13 @@ PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --u
     <dt>VLA</dt><dd>画像と言葉を見て行動を出す AI（Vision-Language-Action）。π0.5 や SmolVLA。</dd>
     <dt>LoRA</dt><dd>大きな AI の一部だけを追加学習する軽い方法。</dd>
     <dt>ドメインランダム化</dt><dd>色・照明・位置などを毎回変えて、特定の条件に頼らない AI にすること。</dd>
+    <dt>LiDAR</dt><dd>iPhone の背面にある距離センサー。光が戻ってくるまでの時間（ToF）で距離を測る。</dd>
+    <dt>ARKit</dt><dd>iPhone の位置と向きを、カメラと動きのセンサーで追いかける Apple の仕組み。撮影時のカメラ位置として使った。</dd>
+    <dt>Stray Scanner</dt><dd>写真・LiDAR の深度・ARKit のカメラ位置をまとめて保存できる iPhone アプリ。</dd>
+    <dt>深度ロス</dt><dd>3DGS の学習で、描いた距離と LiDAR で測った距離の差も小さくするよう教える項。形が実物に近くなる。</dd>
+    <dt>MCMC（3DGS）</dt><dd>粒の数を上限（今回は 100 万個）以内に保ちながら、粒を置き直して学習する方法。</dd>
+    <dt>PSNR</dt><dd>2 枚の画像がどれだけ近いかを表す値（dB）。大きいほど近い。30 dB 前後でかなり近く、40 dB を超えると見た目ではほぼ区別できない。</dd>
+    <dt>露出</dt><dd>カメラが光をどれだけ取り込むかの設定。3DGS は「補正なし」の露出で、撮影したときの色になる。</dd>
   </dl>
 </section>
   </main>
@@ -753,6 +1163,21 @@ PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --u
   });
   lb.addEventListener('click', close);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !lb.hidden) close(); });
+
+  document.querySelectorAll('[data-chart]').forEach(function(chart){
+    var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; chart.appendChild(tip);
+    chart.querySelectorAll('[data-tip]').forEach(function(el){
+      function show(e){
+        var r = chart.getBoundingClientRect();
+        tip.textContent = el.getAttribute('data-tip'); tip.hidden = false;
+        var x = Math.min(Math.max(e.clientX - r.left + chart.scrollLeft, 90), chart.scrollWidth - 90);
+        tip.style.left = x + 'px'; tip.style.top = (e.clientY - r.top) + 'px';
+      }
+      el.addEventListener('pointerenter', show);
+      el.addEventListener('pointermove', show);
+      el.addEventListener('pointerleave', function(){ tip.hidden = true; });
+    });
+  });
 
   document.querySelectorAll('.code button.copy').forEach(function(btn){
     btn.addEventListener('click', function(){
