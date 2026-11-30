@@ -91,6 +91,30 @@ def object_pose(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor
     return torch.cat([obj.data.root_pos_w.torch - env.scene.env_origins, obj.data.root_quat_w.torch], dim=-1)
 
 
+# ----------------------------------------------------------------------------- events
+def reset_from_placement(env: ManagerBasedEnv, env_ids, asset_cfg: SceneEntityCfg, key: str):
+    """Reset event: put an object at an explicit placement instead of a random one.
+
+    Reads ``env.r2s2r_placement[key]``, a (num_envs, 3) tensor of (dx, dy, dyaw) offsets from the asset's default
+    pose (the same parametrization as ``reset_root_state_uniform``). The recorder fills it before ``env.reset()``, so
+    a layout can be reproduced exactly (P3 records the same layouts on two backgrounds; P5 compares them).
+    """
+    asset = env.scene[asset_cfg.name]
+    default = asset.data.default_root_pose.torch[env_ids]
+    n = default.shape[0]
+    placement = getattr(env, "r2s2r_placement", None)
+    if placement is None:  # nothing set yet: default pose
+        off = torch.zeros(n, 3, device=env.device)
+    else:
+        off = placement[key].to(env.device)[env_ids]
+    pos = default[:, 0:3] + env.scene.env_origins[env_ids]
+    pos = pos + torch.cat([off[:, 0:2], torch.zeros(n, 1, device=env.device)], dim=-1)
+    zero = torch.zeros(n, device=env.device)
+    quat = math_utils.quat_mul(default[:, 3:7], math_utils.quat_from_euler_xyz(zero, zero, off[:, 2]))
+    asset.write_root_pose_to_sim_index(root_pose=torch.cat([pos, quat], dim=-1), env_ids=env_ids)
+    asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(n, 6, device=env.device), env_ids=env_ids)
+
+
 # ----------------------------------------------------------------------------- success
 def cube_in_tray(
     env: ManagerBasedEnv,

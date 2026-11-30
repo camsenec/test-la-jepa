@@ -41,6 +41,7 @@ class PickPlaceExpert:
         open_wait_s: float = 0.4,
         state_timeout_s: float = 4.0,
         tilt_deg: float = 10.0,
+        max_joint_speed: float | None = 1.5,
     ):
         self.env = env.unwrapped if hasattr(env, "unwrapped") else env
         e = self.env
@@ -60,13 +61,19 @@ class PickPlaceExpert:
         self.p = dict(hover_z=hover_z, carry_z=carry_z, grasp_dz=grasp_dz, place_clearance=place_clearance,
                       speed=speed, slow_speed=slow_speed, pos_tol=pos_tol, open_width=open_width,
                       close_width=close_width, close_wait_s=close_wait_s, open_wait_s=open_wait_s,
-                      state_timeout_s=state_timeout_s, tilt_deg=tilt_deg)
+                      state_timeout_s=state_timeout_s, tilt_deg=tilt_deg, max_joint_speed=max_joint_speed)
         self.state = torch.zeros(self.n, dtype=torch.long, device=self.device)
         self.t_state = torch.zeros(self.n, device=self.device)
         self.cmd_pos = torch.zeros(self.n, 3, device=self.device)
         self.grasp_yaw = torch.zeros(self.n, device=self.device)
         self.fail_state = torch.full((self.n,), -1, dtype=torch.long, device=self.device)
         self.active = torch.ones(self.n, dtype=torch.bool, device=self.device)
+        # emit only feasible targets: the env clips to the same limits, so recorded action == applied target
+        self.q_lo = torch.tensor([piper.JOINT_LIMITS[j][0] for j in piper.ARM_JOINTS], device=self.device)
+        self.q_hi = torch.tensor([piper.JOINT_LIMITS[j][1] for j in piper.ARM_JOINTS], device=self.device)
+        # rate limit on the joint targets [rad/s]: the raw IK target can jump far from the current pose (the first
+        # steps re-orient the tool), which the joints then chase at their 3 rad/s limit. None disables it.
+        self.q_cmd = self.robot.data.joint_pos.torch[:, self.arm_ids].clone()
 
     # ------------------------------------------------------------------ kinematics
     def tcp_pose_b(self):
@@ -117,6 +124,7 @@ class PickPlaceExpert:
         pos, _ = self.tcp_pose_b()
         self.cmd_pos[ids] = pos[ids]
         self.ik.reset()
+        self.q_cmd[ids] = self.robot.data.joint_pos.torch[:, self.arm_ids][ids]
         self._yaw_pending = torch.ones(self.n, dtype=torch.bool, device=self.device) if env_ids is None else self._yaw_pending
         self._yaw_pending[ids] = True
 
@@ -190,4 +198,10 @@ class PickPlaceExpert:
         self.t_state = torch.where(new_state != st, torch.zeros_like(self.t_state), self.t_state)
         self.state = new_state
 
+        q_des = torch.maximum(torch.minimum(q_des, self.q_hi), self.q_lo)
+        if p["max_joint_speed"] is not None:
+            step = p["max_joint_speed"] * self.dt
+            q_des = self.q_cmd + (q_des - self.q_cmd).clamp(-step, step)
+        self.q_cmd = q_des.clone()
+        width = width.clamp(0.0, piper.GRIPPER_WIDTH_MAX)
         return torch.cat([q_des, width[:, None]], -1)

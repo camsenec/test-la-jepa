@@ -33,6 +33,9 @@ TRAY_SIZE = (0.14, 0.10, 0.01)
 CUBE_INIT = (0.26, 0.07, CUBE_SIZE / 2)
 TRAY_INIT = (0.25, -0.17, TRAY_SIZE[2] / 2)
 CAM_RES = (640, 480)  # (W, H)
+# Reset randomization: offsets from CUBE_INIT / TRAY_INIT (x, y [m], yaw [rad]). The two ranges never overlap.
+CUBE_POSE_RANGE = {"x": (-0.06, 0.06), "y": (-0.06, 0.07), "yaw": (-math.pi / 4, math.pi / 4)}
+TRAY_POSE_RANGE = {"x": (-0.04, 0.04), "y": (-0.03, 0.03), "yaw": (-0.3, 0.3)}
 
 
 def _quat_xyzw_from_matrix(R: np.ndarray) -> tuple[float, float, float, float]:
@@ -189,7 +192,7 @@ class EventsCfg:
         func=base_mdp.reset_root_state_uniform,
         mode="reset",
         params={
-            "pose_range": {"x": (-0.06, 0.06), "y": (-0.06, 0.07), "yaw": (-math.pi / 4, math.pi / 4)},
+            "pose_range": CUBE_POSE_RANGE,
             "velocity_range": {},
             "asset_cfg": SceneEntityCfg("cube"),
         },
@@ -198,7 +201,7 @@ class EventsCfg:
         func=base_mdp.reset_root_state_uniform,
         mode="reset",
         params={
-            "pose_range": {"x": (-0.04, 0.04), "y": (-0.03, 0.03), "yaw": (-0.3, 0.3)},
+            "pose_range": TRAY_POSE_RANGE,
             "velocity_range": {},
             "asset_cfg": SceneEntityCfg("tray"),
         },
@@ -239,6 +242,17 @@ class PickPlaceEnvCfg(ManagerBasedRLEnvCfg):
         )
         self.viewer.eye = (1.2, 0.8, 0.8)
         self.viewer.lookat = (0.2, 0.0, 0.0)
+
+    def use_fixed_placements(self):
+        """P3 recording: objects go to ``env.r2s2r_placement`` (set before each reset) instead of random poses, and
+        the cameras re-render after reset so the first observation shows the new layout, not the previous episode."""
+        self.events.cube_pose = EventTerm(
+            func=mdp.reset_from_placement, mode="reset", params={"asset_cfg": SceneEntityCfg("cube"), "key": "cube"}
+        )
+        self.events.tray_pose = EventTerm(
+            func=mdp.reset_from_placement, mode="reset", params={"asset_cfg": SceneEntityCfg("tray"), "key": "tray"}
+        )
+        self.num_rerenders_on_reset = 1
 
     def disable_cameras(self):
         """Drop camera sensors and image observations (fast state-only expert evaluation)."""
