@@ -164,6 +164,7 @@ dl.gloss dd{margin:0}
 .tbl th{background:var(--sheet);font-family:var(--font-display);font-weight:700;font-size:.85rem;white-space:nowrap}
 .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl .id{font-family:var(--font-mono);font-weight:600;white-space:nowrap}
+.tbl .nm{min-width:7.5em}.tbl .nm b{display:block}.tbl .nm .code{display:block;font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
 .tbl tr.cur td{background:var(--accent-soft)}
 .badge{display:inline-block;white-space:nowrap;font-size:.78rem;font-weight:700;border-radius:999px;padding:.05rem .55rem;border:1px solid var(--line);color:var(--muted)}
 .badge.done{color:var(--ok);background:var(--ok-soft);border-color:transparent}
@@ -202,12 +203,12 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
     <h1>Real2Sim2Real 学習ノート</h1>
     <p class="lede">現場を写真から 3D で再現し（Real → Sim）、その中で PiPER に作業を覚えさせ、実機へ戻す（Sim → Real）計画です。11/30 までに、自分の部屋を 3DGS で再現し、その机の上でお手本を 600 回収録して、SmolVLA という AI を手元の PC で学習しました。学習に使っていない配置で、74〜82% の回で作業を成功させています。計画と進捗は 2 章、データ収録は 11 章、学習と評価は 12 章にまとめています。画像はクリックで拡大できます。</p>
     <div class="chips">
-      <span class="chip done"><span class="dot"></span>P0 環境の検証：完了</span>
-      <span class="chip done"><span class="dot"></span>P1 作業セルと教師：完了（G2）</span>
-      <span class="chip done"><span class="dot"></span>P2 部屋の 3DGS：完了（G1）</span>
-      <span class="chip done"><span class="dot"></span>P3 データ収録：完了（G3）</span>
-      <span class="chip done"><span class="dot"></span>P4 SmolVLA の試し：完了（G4）</span>
-      <span class="chip next"><span class="dot"></span>次：データの改善と P5 評価</span>
+      <span class="chip done"><span class="dot"></span>環境の準備：完了</span>
+      <span class="chip done"><span class="dot"></span>作業台とお手本：完了</span>
+      <span class="chip done"><span class="dot"></span>部屋の 3DGS：完了</span>
+      <span class="chip done"><span class="dot"></span>お手本データの収録：完了</span>
+      <span class="chip done"><span class="dot"></span>SmolVLA の学習（試し）：完了</span>
+      <span class="chip next"><span class="dot"></span>次：物体と環境を増やし、やり直しも入れて再挑戦</span>
     </div>
   </div>
 </header>
@@ -275,21 +276,21 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
       <path d="M 760 162 C 760 225, 545 225, 545 165" class="ln" stroke-dasharray="5 4" marker-end="url(#arr)"/>
       <text x="652" y="236" text-anchor="middle" font-size="12.5" class="m">実機の結果を学習へ戻す</text>
       <text x="545" y="186" text-anchor="middle" font-size="12.5" class="fill-ac" font-weight="700">↑ いまここ</text>
-      <text x="545" y="206" text-anchor="middle" font-size="12.5" class="m">学習した AI がシミュレーションで動いた（P0〜P4）</text>
+      <text x="545" y="206" text-anchor="middle" font-size="12.5" class="m">学習した AI がシミュレーションで動いた</text>
     </svg>
   </div>
   <div class="prose">
     <p>計画書の原則は、「最初は 3DGS を使わず、単純な作業台で『お手本作り → 学習 → 評価』を一巡させ、そのあとで背景を 3DGS の現場に差し替える」です。うまくいかなかったとき、原因が学習側なのか描画側なのかを切り分けやすくするためです。</p>
-    <p>実際には P1 が予定より早く終わったので、撮影と 3DGS（P2）を先に済ませました。P4 の試しでは、単純な作業台と部屋のデータを混ぜて学習し、両方の背景で評価しました。背景の効果を切り分ける比較は P5 で行います（2 章、13 章）。</p>
+    <p>実際には作業台とお手本が予定より早くできたので、部屋の撮影と 3DGS を先に済ませました。SmolVLA の試しでは、単純な作業台と部屋のデータを混ぜて学習し、両方の背景で評価しました。背景の効果を切り分ける比較は、このあとの評価の段階で行います（2 章、13 章）。</p>
   </div>
   <div class="phases" role="list">
-    <div class="phase done" role="listitem"><span class="id">P0</span><span class="nm">道具がこの PC で動くか確かめる</span><span class="st">完了</span></div>
-    <div class="phase done" role="listitem"><span class="id">P1 · G2</span><span class="nm">作業台・PiPER・カメラ・お手本</span><span class="st">完了</span></div>
-    <div class="phase done" role="listitem"><span class="id">P2 · G1</span><span class="nm">自分の部屋を撮影して 3DGS 背景に</span><span class="st">完了</span></div>
-    <div class="phase done" role="listitem"><span class="id">P3 · G3</span><span class="nm">お手本をデータとして保存</span><span class="st">完了</span></div>
-    <div class="phase done" role="listitem"><span class="id">P4 · G4</span><span class="nm">SmolVLA を手元で学習（試し）</span><span class="st">完了</span></div>
-    <div class="phase next" role="listitem"><span class="id">P5 · G5</span><span class="nm">学習結果をシミュレーションで評価</span><span class="st">次</span></div>
-    <div class="phase later" role="listitem"><span class="id">P6 · G6</span><span class="nm">実機 PiPER で確認</span><span class="st">最後</span></div>
+    <div class="phase done" role="listitem"><span class="nm">道具がこの PC で動くか確かめる</span><span class="st">完了</span></div>
+    <div class="phase done" role="listitem"><span class="nm">作業台・PiPER・カメラ・お手本</span><span class="st">完了</span></div>
+    <div class="phase done" role="listitem"><span class="nm">自分の部屋を撮影して 3DGS 背景に</span><span class="st">完了</span></div>
+    <div class="phase done" role="listitem"><span class="nm">お手本をデータとして保存</span><span class="st">完了</span></div>
+    <div class="phase done" role="listitem"><span class="nm">SmolVLA を手元で学習（試し）</span><span class="st">完了</span></div>
+    <div class="phase next" role="listitem"><span class="nm">学習結果をシミュレーションで評価</span><span class="st">次</span></div>
+    <div class="phase later" role="listitem"><span class="nm">実機 PiPER で確認</span><span class="st">最後</span></div>
   </div>
 
   <h3>道具の役割分担</h3>
@@ -315,18 +316,18 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
 <section id="progress">
   <div class="sec-head"><div class="eyebrow">2 · Plan &amp; progress</div><h2>計画と進捗（11/30 時点）</h2></div>
   <div class="prose">
-    <p>計画書（<code>~/dev/Real2Sim2Real_technical_report.pdf</code>、rev 1.0、11/25）は、P0〜P6 の 7 段階と、それぞれの完了を判定するゲート（G1〜G6）でできています。いまは <strong>P0〜P3 が終わり、P4 は試しとして SmolVLA を手元で学習</strong>しました。ゲートは G1〜G4 に合格しています（G4 は手元で学習する構成 A の条件）。学習に使っていない配置で、単純な作業台 74%、部屋の 3DGS 82% の回で作業を成功させています。</p>
+    <p>計画書（<code>~/dev/Real2Sim2Real_technical_report.pdf</code>、rev 1.0、11/25）は、7 つの段階と、段階ごとの「完了の確認」（計画書では「ゲート」）でできています。いまは<strong>環境の準備からお手本データの収録までが終わり、学習は試しとして SmolVLA を手元で行いました</strong>。完了の確認は 6 つのうち 4 つに合格しています（学習の確認は、手元で学習する構成 A の条件で判定）。計画書の番号（P0〜P6、G1〜G6）は下の 2 つの表にだけ載せ、ほかの章では中身の名前で呼びます。学習に使っていない配置で、単純な作業台 74%、部屋の 3DGS 82% の回で作業を成功させています。</p>
   </div>
   <div class="kpis">
-    <div class="kpi"><span class="v">4<small>/ 7</small></span><span class="l">段階が完了</span><span class="s">P0〜P3。P4 は試しを完了</span></div>
-    <div class="kpi"><span class="v">4<small>/ 6</small></span><span class="l">ゲートに合格</span><span class="s">G2（11/26）、G1・G3（11/29）、G4（11/30）</span></div>
+    <div class="kpi"><span class="v">4<small>/ 7</small></span><span class="l">段階が完了</span><span class="s">準備〜お手本データ。学習は試しを完了</span></div>
+    <div class="kpi"><span class="v">4<small>/ 6</small></span><span class="l">完了の確認に合格</span><span class="s">お手本・部屋・データ・学習</span></div>
     <div class="kpi"><span class="v">74〜82<small>%</small></span><span class="l">AI の成功率</span><span class="s">未学習の配置 50 回ずつ（12 章）</span></div>
     <div class="kpi"><span class="v">0<small>円</small></span><span class="l">クラウド費用</span><span class="s">SmolVLA は手元で学習</span></div>
   </div>
 
   <h3>ここまでの流れ</h3>
   <div class="diagram">
-    <svg viewBox="0 0 970 410" role="img" aria-label="11/25 から 11/30 までの作業の流れ。P0 と P1 が 11/26、P2 の撮影が 11/26〜27、3DGS が 11/27〜28、G1 と P3 が 11/29、P4 の試しが 11/29〜30。次はデータの改善と P5。">
+    <svg viewBox="0 0 970 410" role="img" aria-label="11/25 から 11/30 までの作業の流れ。環境の準備と作業台のお手本が 11/26、部屋の撮影が 11/26〜27、3DGS が 11/27〜28、部屋での動作確認とお手本データの収録が 11/29、SmolVLA の試しが 11/29〜30。次は物体と環境を増やして再挑戦。">
       <g font-size="12.5" class="m" text-anchor="middle">
         <text x="254" y="22">11/25</text><text x="362" y="22">11/26</text><text x="470" y="22">11/27</text><text x="578" y="22">11/28</text><text x="686" y="22">11/29</text><text x="794" y="22">11/30</text><text x="902" y="22">12/1〜</text>
       </g>
@@ -337,13 +338,13 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
       <text x="758" y="376" font-size="12" class="fill-ac" font-weight="700">今日（11/30）</text>
       <g font-size="12.5">
         <text x="10" y="60">計画書 rev 1.0</text>
-        <text x="10" y="96">P0 環境の検証</text>
-        <text x="10" y="132">P1 作業セル・お手本</text>
-        <text x="10" y="168">P2 部屋の撮影</text>
-        <text x="10" y="204">P2 3DGS の学習・取り込み</text>
-        <text x="10" y="240">G1 部屋の机に配置</text>
-        <text x="10" y="276">P3 データ収録</text>
-        <text x="10" y="312">P4 SmolVLA（試し）</text>
+        <text x="10" y="96">環境の準備</text>
+        <text x="10" y="132">作業台とお手本</text>
+        <text x="10" y="168">部屋の撮影</text>
+        <text x="10" y="204">3DGS の学習・取り込み</text>
+        <text x="10" y="240">部屋の机で動作確認</text>
+        <text x="10" y="276">お手本データの収録</text>
+        <text x="10" y="312">SmolVLA の学習（試し）</text>
         <text x="10" y="348" font-weight="700">次</text>
       </g>
       <polygon points="254,46 263,55 254,64 245,55" class="fill-ok"/>
@@ -352,27 +353,27 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
       <text x="216" y="96" font-size="12">Isaac Sim 6.2・Lab 3.0</text>
       <rect x="316" y="116" width="92" height="22" rx="5" class="box-ok"/>
       <polygon points="408,118 417,127 408,136 399,127" class="fill-ok"/>
-      <text x="424" y="132" font-size="12" class="tx-ok" font-weight="700">G2 合格 20/20</text>
+      <text x="424" y="132" font-size="12" class="tx-ok" font-weight="700">お手本 20/20 成功</text>
       <rect x="316" y="152" width="200" height="22" rx="5" class="box-ok"/>
       <text x="324" y="168" font-size="12">Polycam → Stray Scanner</text>
       <rect x="424" y="188" width="200" height="22" rx="5" class="box-ok"/>
       <text x="432" y="204" font-size="12">LiDAR 深度つき・約 1 時間</text>
       <rect x="640" y="224" width="92" height="22" rx="5" class="box-ok"/>
       <polygon points="732,226 741,235 732,244 723,235" class="fill-ok"/>
-      <text x="628" y="240" font-size="12" class="tx-ok" font-weight="700" text-anchor="end">G1 合格 20/20</text>
+      <text x="628" y="240" font-size="12" class="tx-ok" font-weight="700" text-anchor="end">部屋で 20/20 成功</text>
       <rect x="656" y="260" width="84" height="22" rx="5" class="box-ok"/>
       <text x="664" y="276" font-size="12">600 本</text>
       <polygon points="740,262 749,271 740,280 731,271" class="fill-ok"/>
-      <text x="648" y="276" font-size="12" class="tx-ok" font-weight="700" text-anchor="end">G3 合格</text>
+      <text x="648" y="276" font-size="12" class="tx-ok" font-weight="700" text-anchor="end">検査に合格</text>
       <rect x="716" y="296" width="36" height="22" rx="5" class="box-ok"/>
       <polygon points="752,298 761,307 752,316 743,307" class="fill-ok"/>
-      <text x="708" y="312" font-size="12" class="tx-ok" font-weight="700" text-anchor="end">G4 合格</text>
+      <text x="708" y="312" font-size="12" class="tx-ok" font-weight="700" text-anchor="end">学習を確認</text>
       <text x="768" y="312" font-size="12">成功率 74%・82%</text>
       <rect x="764" y="332" width="188" height="22" rx="5" class="box-next"/>
-      <text x="858" y="348" text-anchor="middle" font-size="12" class="fill-ac" font-weight="700">データの改善 → P5</text>
+      <text x="858" y="348" text-anchor="middle" font-size="12" class="fill-ac" font-weight="700">物体を増やして再挑戦</text>
       <g font-size="12" class="m">
         <rect x="200" y="390" width="14" height="10" rx="2" class="box-ok"/><text x="220" y="399">完了</text>
-        <polygon points="276,388 282,395 276,402 270,395" class="fill-ok"/><text x="290" y="399">ゲート合格</text>
+        <polygon points="276,388 282,395 276,402 270,395" class="fill-ok"/><text x="290" y="399">確認に合格</text>
         <rect x="372" y="390" width="14" height="10" rx="2" class="box-next"/><text x="392" y="399">次にやること</text>
       </g>
     </svg>
@@ -382,36 +383,36 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
   <div class="tbl"><table>
     <thead><tr><th>段階</th><th>計画書での中身</th><th>状態</th><th>実際にやったこと・成果</th></tr></thead>
     <tbody>
-      <tr><td class="id">P0</td><td>バージョン固定、4060 での動作と NuRec サンプルの確認</td><td><span class="badge done">✓ 完了 11/26</span></td><td>Isaac Sim 6.2・Isaac Lab 3.0 に固定。カメラ 2 台と 3DGS を同時に使っても 8 GB の GPU に収まることを確認（<code>P0_env.md</code>）</td></tr>
-      <tr><td class="id">P1</td><td>単純な作業セル、PiPER、固定・手首カメラ、お手本</td><td><span class="badge done">✓ 完了 11/26</span></td><td>PiPER の USD の不具合 4 点を修正。IK のお手本が 20 回中 20 回成功し、G2 に合格（<code>P1_expert.md</code>、6〜8 章）</td></tr>
-      <tr><td class="id">P2</td><td>現場の撮影、3DGS の再構築、物理の層</td><td><span class="badge done">✓ 完了 11/29</span></td><td>iPhone の写真と LiDAR で自室を撮影して 3DGS を作成。机の上に作業セルを置いて 20/20 成功し、G1 に合格（<code>P2_3dgs.md</code>、<code>P2_G1.md</code>、9・10 章）</td></tr>
-      <tr><td class="id">P3</td><td>お手本の収録、再生検証、データの分割と変換</td><td><span class="badge done">✓ 完了 11/29</span></td><td>300 配置を単純な作業台と部屋で収録（600 本、すべて成功）。照明とカメラを毎回変え、お手本の動きをなめらかにした。G3 に合格（<code>P3_dataset.md</code>、11 章）</td></tr>
-      <tr><td class="id">P4</td><td>構成 B：π0.5 をクラウドで LoRA 学習</td><td><span class="badge done">✓ 試し 11/30</span></td><td>代わりに SmolVLA を手元の RTX 4060 で学習（3 時間 54 分、GPU 5.9 GB）。G4 の記録項目をそろえた。π0.5 はまだ（<code>P4_smolvla.md</code>、12 章）</td></tr>
-      <tr class="cur"><td class="id">P5</td><td>閉ループ評価、比較、失敗の分析</td><td><span class="badge next">→ 次</span></td><td>1 回目の評価は P4 で実施（未学習の 50 配置で作業台 74%、部屋 82%、失敗動画も保存）。背景の効果の切り分けはこれから（13 章）</td></tr>
-      <tr><td class="id">P6</td><td>実機 PiPER での検証と追加収録</td><td><span class="badge">未着手</span></td><td>Sim と実機の差、安全確認、G6</td></tr>
+      <tr><td class="nm"><b>環境の準備</b><span class="code">計画書 P0</span></td><td>バージョン固定、4060 での動作と NuRec サンプルの確認</td><td><span class="badge done">✓ 完了 11/26</span></td><td>Isaac Sim 6.2・Isaac Lab 3.0 に固定。カメラ 2 台と 3DGS を同時に使っても 8 GB の GPU に収まることを確認（<code>P0_env.md</code>）</td></tr>
+      <tr><td class="nm"><b>作業台とお手本</b><span class="code">計画書 P1</span></td><td>単純な作業セル、PiPER、固定・手首カメラ、お手本</td><td><span class="badge done">✓ 完了 11/26</span></td><td>PiPER の USD の不具合 4 点を修正。IK のお手本が 20 回中 20 回成功し、お手本の成功率の確認に合格（<code>P1_expert.md</code>、6〜8 章）</td></tr>
+      <tr><td class="nm"><b>部屋の 3DGS</b><span class="code">計画書 P2</span></td><td>現場の撮影、3DGS の再構築、物理の層</td><td><span class="badge done">✓ 完了 11/29</span></td><td>iPhone の写真と LiDAR で自室を撮影して 3DGS を作成。机の上に作業セルを置いて 20/20 成功し、部屋での動作確認に合格（<code>P2_3dgs.md</code>、<code>P2_G1.md</code>、9・10 章）</td></tr>
+      <tr><td class="nm"><b>お手本データの収録</b><span class="code">計画書 P3</span></td><td>お手本の収録、再生検証、データの分割と変換</td><td><span class="badge done">✓ 完了 11/29</span></td><td>300 配置を単純な作業台と部屋で収録（600 本、すべて成功）。照明とカメラを毎回変え、お手本の動きをなめらかにした。データの検査に合格（<code>P3_dataset.md</code>、11 章）</td></tr>
+      <tr><td class="nm"><b>AI の学習</b><span class="code">計画書 P4</span></td><td>構成 B：π0.5 をクラウドで LoRA 学習</td><td><span class="badge done">✓ 試し 11/30</span></td><td>代わりに SmolVLA を手元の RTX 4060 で学習（3 時間 54 分、GPU 5.9 GB）。学習の確認で求められる記録をそろえた。π0.5 はまだ（<code>P4_smolvla.md</code>、12 章）</td></tr>
+      <tr class="cur"><td class="nm"><b>シミュレーションでの評価</b><span class="code">計画書 P5</span></td><td>閉ループ評価、比較、失敗の分析</td><td><span class="badge next">→ 次</span></td><td>1 回目の評価は SmolVLA の学習のあとに実施（未学習の 50 配置で作業台 74%、部屋 82%、失敗動画も保存）。背景の効果の切り分けはこれから（13 章）</td></tr>
+      <tr><td class="nm"><b>実機での確認</b><span class="code">計画書 P6</span></td><td>実機 PiPER での検証と追加収録</td><td><span class="badge">未着手</span></td><td>Sim と実機の差、安全確認</td></tr>
     </tbody>
   </table></div>
 
-  <h3>ゲートの結果</h3>
-  <div class="prose"><p class="muted">計画書では、ゲートの番号と段階の順番がずれています（P1 のゲートが G2、P2 のゲートが G1）。</p></div>
+  <h3>完了の確認（計画書の「ゲート」）の結果</h3>
+  <div class="prose"><p class="muted">計画書の番号は段階の順番とずれています（作業台とお手本の確認が G2、部屋での確認が G1）。この 2 つの表以外では番号を使わず、中身の名前で呼びます。</p></div>
   <div class="tbl"><table>
-    <thead><tr><th>ゲート</th><th>合格の条件（計画書）</th><th>結果</th></tr></thead>
+    <thead><tr><th>確認すること</th><th>合格の条件（計画書）</th><th>結果</th></tr></thead>
     <tbody>
-      <tr><td class="id">G2</td><td>ランダムな配置で、お手本が安定して成功する（20 回中 90% 以上）</td><td><span class="badge done">✓ 合格</span> 20/20、カメラ 2 台つき</td></tr>
-      <tr><td class="id">G1</td><td>背景と物理形状が整合し、PiPER を含む RGB 画像を途切れずに取得できる。ピーク VRAM、画像の生成速度、欠損フレームを記録する</td><td><span class="badge done">✓ 合格</span> 20/20、見た目と当たり判定のずれ 1〜2 mm、GPU 4.4 GB、3.8 steps/s、欠損 0</td></tr>
-      <tr><td class="id">G3</td><td>画像・関節・指令の時刻と単位がそろっている。保存した行動を再生してもタスクが成功する</td><td><span class="badge done">✓ 合格</span> 再生 20/20、記録との差 0、画像と状態の時刻が一致。本番の 600 本も検査に合格</td></tr>
-      <tr><td class="id">G4</td><td>（構成 A）100 step の学習・保存・復元・推論が成功する。ピーク VRAM、秒/step、損失、閉ループの成功率を記録する。（構成 B）課金の上限を設定し、残りの学習時間を見積もる</td><td><span class="badge done">✓ 合格（構成 A）</span> GPU 5.9 GB、0.94 秒/step、損失 1.55 → 0.020、成功率 74%・82%</td></tr>
-      <tr class="cur"><td class="id">G5</td><td>学習していない条件で評価し、結果と失敗の動画を保存する</td><td><span class="badge next">→ 次</span> 配置と照明の未学習条件では実施済み。色と指示文はこれから</td></tr>
-      <tr><td class="id">G6</td><td>実機で、速度・関節・作業範囲の制限と非常停止、監視者をそろえる</td><td>—</td></tr>
+      <tr><td class="nm"><b>お手本の成功率</b><span class="code">計画書 G2・作業台とお手本</span></td><td>ランダムな配置で、お手本が安定して成功する（20 回中 90% 以上）</td><td><span class="badge done">✓ 合格</span> 20/20、カメラ 2 台つき</td></tr>
+      <tr><td class="nm"><b>部屋での動作</b><span class="code">計画書 G1・部屋の 3DGS</span></td><td>背景と物理形状が整合し、PiPER を含む RGB 画像を途切れずに取得できる。ピーク VRAM、画像の生成速度、欠損フレームを記録する</td><td><span class="badge done">✓ 合格</span> 20/20、見た目と当たり判定のずれ 1〜2 mm、GPU 4.4 GB、3.8 steps/s、欠損 0</td></tr>
+      <tr><td class="nm"><b>データの検査</b><span class="code">計画書 G3・お手本データの収録</span></td><td>画像・関節・指令の時刻と単位がそろっている。保存した行動を再生してもタスクが成功する</td><td><span class="badge done">✓ 合格</span> 再生 20/20、記録との差 0、画像と状態の時刻が一致。本番の 600 本も検査に合格</td></tr>
+      <tr><td class="nm"><b>学習の動作</b><span class="code">計画書 G4・AI の学習</span></td><td>（構成 A）100 step の学習・保存・復元・推論が成功する。ピーク VRAM、秒/step、損失、閉ループの成功率を記録する。（構成 B）課金の上限を設定し、残りの学習時間を見積もる</td><td><span class="badge done">✓ 合格（構成 A）</span> GPU 5.9 GB、0.94 秒/step、損失 1.55 → 0.020、成功率 74%・82%</td></tr>
+      <tr class="cur"><td class="nm"><b>未学習条件での評価</b><span class="code">計画書 G5・シミュレーションでの評価</span></td><td>学習していない条件で評価し、結果と失敗の動画を保存する</td><td><span class="badge next">→ 次</span> 配置と照明の未学習条件では実施済み。物体の形・色と指示文は次の一巡で</td></tr>
+      <tr><td class="nm"><b>実機の安全</b><span class="code">計画書 G6・実機での確認</span></td><td>実機で、速度・関節・作業範囲の制限と非常停止、監視者をそろえる</td><td>—</td></tr>
     </tbody>
   </table></div>
 
   <h3>計画書から変わったこと</h3>
   <div class="cards c2">
-    <div class="card"><h4>順番：P2 を先に</h4><p>P1 が予定より早く終わったので、撮影と 3DGS（P2）を P3 より先に済ませました。P4 の試しでは、単純な作業台と部屋のデータを混ぜて学習しています。背景の効果を切り分ける比較は P5 で行います。</p></div>
+    <div class="card"><h4>順番：部屋の 3DGS を先に</h4><p>作業台とお手本が予定より早くできたので、部屋の撮影と 3DGS を、お手本データの収録より先に済ませました。SmolVLA の試しでは、単純な作業台と部屋のデータを混ぜて学習しています。背景の効果を切り分ける比較は、このあとの評価の段階で行います。</p></div>
     <div class="card"><h4>撮影：LiDAR と ARKit を活用</h4><p>計画書では、スマホの動画から COLMAP でカメラ位置を推定し、基準マーカーで実寸を合わせる想定でした。実際は iPhone 16 Pro の LiDAR と ARKit のカメラ位置をそのまま使ったので、最初から実寸がそろい、マーカーは要りませんでした。LiDAR の深度は 3DGS の学習にも使っています。</p></div>
-    <div class="card"><h4>学習：まず SmolVLA を手元で</h4><p>11/26 に、π0.5 をクラウドで学習する構成 B に決めていました。11/29 に、試しとして SmolVLA をこのノート PC で学習することにしました。8 GB の GPU で学習でき、クラウドの費用はかかっていません。π0.5 と比べるかは、これから決めます。</p></div>
-    <div class="card"><h4>解決した課題と新しい課題</h4><p>P1 と G1 で配置が一致しなかった問題は、配置を数値で保存して置き直す方法にして解決しました（11 章）。新しく見えた課題は、AI がつかみ損ねたあとにやり直せないことです（12 章）。</p></div>
+    <div class="card"><h4>学習：まず SmolVLA を手元で</h4><p>11/26 に、π0.5 をクラウドで学習する構成 B に決めていました。11/29 に、試しとして SmolVLA をこのノート PC で学習することにしました。8 GB の GPU で学習でき、クラウドの費用はかかっていません。次の一巡では、WAM の Light-WAM も同じデータで試します。π0.5 と比べるかは、これから決めます。</p></div>
+    <div class="card"><h4>解決した課題と新しい課題</h4><p>作業台での確認と部屋での確認で配置が一致しなかった問題は、配置を数値で保存して置き直す方法にして解決しました（11 章）。新しく見えた課題は、AI がつかみ損ねたあとにやり直せないことです（12 章）。</p></div>
   </div>
 </section>
 
@@ -648,7 +649,7 @@ isaacsim</pre></div>
 
 <!-- ====================================================== 7 -->
 <section id="isaaclab">
-  <div class="sec-head"><div class="eyebrow">7 · Isaac Lab</div><h2>Isaac Lab で学習環境にする（P1）</h2></div>
+  <div class="sec-head"><div class="eyebrow">7 · Isaac Lab</div><h2>Isaac Lab で学習環境にする</h2></div>
   <div class="prose">
     <p>Isaac Sim で組んだシーンを、AI の学習やお手本作りに使える形にするのが Isaac Lab です。「毎回どこから始めるか」「何を見せるか」「何を指示として受け取るか」「いつ終わるか」を決め、何度でも自動で繰り返せるようにします。</p>
   </div>
@@ -687,7 +688,7 @@ isaacsim</pre></div>
       <text x="635" y="138" font-size="12.5">＋ グリッパーの開き</text>
 
       <rect x="620" y="190" width="220" height="70" rx="12" class="box"/>
-      <text x="730" y="218" text-anchor="middle" font-weight="700" font-size="14">データとして記録（P3）</text>
+      <text x="730" y="218" text-anchor="middle" font-weight="700" font-size="14">データとして記録</text>
       <text x="730" y="242" text-anchor="middle" font-size="12.5" class="m">観測と行動の組を時系列で保存</text>
 
       <line x1="272" y1="68" x2="326" y2="68" class="ln-ac" marker-end="url(#arr3)"/>
@@ -777,15 +778,15 @@ isaacsim</pre></div>
   </div>
   <div class="prose">
     <p>最初はグリッパーを真下に向けたまま動かしていました。ところが、根元に近い場所で高く上げると、手首の曲げ（J5）が限界に達して目標に届かず、多くの試行が最後の段階で止まりました。グリッパーを外向きに少し傾け、上げる高さを抑えたところ、すべて成功するようになりました。<strong>実機で動きを教えるときも同じ制約に当たる</strong>ので、覚えておくと役立ちます。</p>
-    <p>カメラ 2 台を付けた状態で、ランダムな配置 20 回すべてに成功し、ゲート G2 に合格しました。</p>
+    <p>カメラ 2 台を付けた状態で、ランダムな配置 20 回すべてに成功し、計画書の合格基準（20 回中 90% 以上）を満たしました。</p>
   </div>
 </section>
 
 <!-- ====================================================== 9 -->
 <section id="p2">
-  <div class="sec-head"><div class="eyebrow">9 · Real → Sim</div><h2>自分の部屋を 3DGS にする（P2）</h2></div>
+  <div class="sec-head"><div class="eyebrow">9 · Real → Sim</div><h2>自分の部屋を 3DGS にする</h2></div>
   <div class="prose">
-    <p>5 章では NVIDIA のサンプルを使いました。P2 では同じことを、<strong>自分の部屋のローテーブル</strong>で行いました。iPhone 16 Pro を持ってテーブルの周りを 39 秒ほど歩きながら撮影し、そこから 3DGS を作って Isaac Sim に取り込んでいます。</p>
+    <p>5 章では NVIDIA のサンプルを使いました。この章では同じことを、<strong>自分の部屋のローテーブル</strong>で行いました。iPhone 16 Pro を持ってテーブルの周りを 39 秒ほど歩きながら撮影し、そこから 3DGS を作って Isaac Sim に取り込んでいます。</p>
   </div>
   <div class="diagram">
     <svg viewBox="0 0 860 190" role="img" aria-label="撮影から Isaac Sim までの流れ：撮影、選別と下ごしらえ、3DGS の学習、Isaac への取り込み、G1">
@@ -824,7 +825,7 @@ isaacsim</pre></div>
         <text x="536" y="158" class="m">splat_to_isaac.py</text>
 
         <rect x="696" y="20" width="156" height="150" rx="12" class="box-ok"/>
-        <text x="774" y="46" text-anchor="middle" font-weight="700" font-size="14">⑤ G1</text>
+        <text x="774" y="46" text-anchor="middle" font-weight="700" font-size="14">⑤ 動作確認</text>
         <text x="708" y="72">天板に作業セル</text>
         <text x="708" y="92">見えない当たり判定</text>
         <text x="708" y="116">お手本を 20 回</text>
@@ -918,16 +919,16 @@ isaacsim</pre></div>
 
 <!-- ====================================================== 10 -->
 <section id="g1">
-  <div class="sec-head"><div class="eyebrow">10 · Gate G1</div><h2>部屋の机で PiPER を動かす（G1）</h2></div>
+  <div class="sec-head"><div class="eyebrow">10 · Room check</div><h2>部屋の机で PiPER を動かす</h2></div>
   <div class="prose">
-    <p>P1 の作業セル（PiPER、立方体、トレイ、カメラ 2 台、お手本）を、そのまま部屋のローテーブルの上に置きました。ランダムな配置で 20 回動かし、ゲート G1 に合格しました。</p>
+    <p>8 章の作業セル（PiPER、立方体、トレイ、カメラ 2 台、お手本）を、そのまま部屋のローテーブルの上に置きました。ランダムな配置で 20 回動かし、計画書の合格条件（背景と当たり判定が合い、画像が途切れずに取れる）を満たしました。</p>
   </div>
   <div class="kpis">
-    <div class="kpi"><span class="v">20<small>/ 20</small></span><span class="l">お手本の成功</span><span class="s">P1 の作業台と同じ</span></div>
+    <div class="kpi"><span class="v">20<small>/ 20</small></span><span class="l">お手本の成功</span><span class="s">単純な作業台と同じ</span></div>
     <div class="kpi"><span class="v">1〜2<small>mm</small></span><span class="l">見た目と当たり判定のずれ</span><span class="s">天板 1 mm 未満、床 2 mm</span></div>
     <div class="kpi"><span class="v">4.4<small>GB</small></span><span class="l">GPU メモリの最大</span><span class="s">8 GB 中</span></div>
     <div class="kpi"><span class="v">0</span><span class="l">欠損フレーム</span><span class="s">各カメラ 2,153 枚中</span></div>
-    <div class="kpi"><span class="v">3.8<small>steps/s</small></span><span class="l">処理の速さ</span><span class="s">P1 は 9.9。3DGS の描画のぶん遅い</span></div>
+    <div class="kpi"><span class="v">3.8<small>steps/s</small></span><span class="l">処理の速さ</span><span class="s">単純な作業台では 9.9。3DGS の描画のぶん遅い</span></div>
   </div>
   <figure><div class="private-img" role="img" aria-label="部屋の机の上で PiPER が赤い立方体をトレイへ運ぶ 1 エピソード。上段が固定カメラ、下段が手首カメラ"><b>非公開の画像</b><span>部屋の机の上で PiPER が赤い立方体をトレイへ運ぶ 1 エピソード。上段が固定カメラ、下段が手首カメラ</span></div><figcaption>1 エピソードの流れです（左から、開始、つかむ、運ぶ、置いた後）。<b>上</b>：固定カメラ。<b>下</b>：手首カメラ。背景は 3DGS で、ロボット・立方体・トレイは普通の部品です。</figcaption></figure>
 
@@ -973,11 +974,11 @@ isaacsim</pre></div>
     </svg>
   </div>
   <ul class="prose">
-    <li><strong>座標は P1 のまま</strong>（天板が高さ 0、PiPER の土台が原点で +X を向く）にして、部屋の 3DGS のほうを回転・移動して天板を合わせました。お手本やカメラの設定を一切変えずに済み、P5 では背景だけを入れ替えて比べられます。</li>
+    <li><strong>座標は単純な作業台のまま</strong>（天板が高さ 0、PiPER の土台が原点で +X を向く）にして、部屋の 3DGS のほうを回転・移動して天板を合わせました。お手本やカメラの設定を一切変えずに済み、あとの評価では背景だけを入れ替えて比べられます。</li>
     <li><strong>当たり判定</strong>は、LiDAR で見つけた天板の平面から作った見えない板（厚さ 3 cm）と床です。3DGS の天板との高さの差は 1 mm 未満、床は 2 mm でした。見た目は 3DGS だけが担当するので、二重に描かれることはありません。</li>
     <li><strong>PiPER は天板の窓側の端</strong>（端から 8 cm）に置きました。固定カメラは窓の方を向きます。反対側に置くと、固定カメラの背景が撮影の少ない壁になり、白いモヤが目立ちました。</li>
   </ul>
-  <figure><div class="private-img" role="img" aria-label="上段は P1 の単純な作業台、下段は部屋の 3DGS。左が固定カメラ、右が手首カメラ。どちらも立方体をつかむ瞬間"><b>非公開の画像</b><span>上段は P1 の単純な作業台、下段は部屋の 3DGS。左が固定カメラ、右が手首カメラ。どちらも立方体をつかむ瞬間</span></div><figcaption>つかむ瞬間の比較です。<b>上</b>：P1 の単純な作業台。<b>下</b>：部屋の 3DGS。<b>左</b>が固定カメラ、<b>右</b>が手首カメラです。ロボットと立方体の見え方は同じで、背景だけが変わります。手首カメラの背景がぼやけているのは、天板に寄った写真がないためです（9 章）。</figcaption></figure>
+  <figure><div class="private-img" role="img" aria-label="上段は単純な作業台、下段は部屋の 3DGS。左が固定カメラ、右が手首カメラ。どちらも立方体をつかむ瞬間"><b>非公開の画像</b><span>上段は単純な作業台、下段は部屋の 3DGS。左が固定カメラ、右が手首カメラ。どちらも立方体をつかむ瞬間</span></div><figcaption>つかむ瞬間の比較です。<b>上</b>：単純な作業台。<b>下</b>：部屋の 3DGS。<b>左</b>が固定カメラ、<b>右</b>が手首カメラです。ロボットと立方体の見え方は同じで、背景だけが変わります。手首カメラの背景がぼやけているのは、天板に寄った写真がないためです（9 章）。</figcaption></figure>
 
   <h3>つまずいた点：ロボットが真っ白になる</h3>
   <div class="grid2">
@@ -985,28 +986,28 @@ isaacsim</pre></div>
     <div>
       <ol class="steps" style="margin-top:0">
         <li><div>3DGS は撮影した色をそのまま出すので、カメラの露出を<b>「補正なし」</b>にする必要があります。</div></li>
-        <li><div>ところが P1 のカメラは Isaac 標準の露出（F 値 5、露光 0.02 秒）で、ライトに照らされた物は<b>約 1/1,134 の明るさ</b>で写っていました。</div></li>
+        <li><div>ところが作業台のカメラは Isaac 標準の露出（F 値 5、露光 0.02 秒）で、ライトに照らされた物は<b>約 1/1,134 の明るさ</b>で写っていました。</div></li>
         <li><div>露出を補正なしにすると、ロボットや物体だけが約 1,134 倍明るくなり、真っ白になります。</div></li>
         <li><div>対策として、<b>すべての光を 1/1,134</b>（8.82 × 10<sup>−4</sup> 倍）にしました。ドームライトと太陽光に加えて、Isaac の<b>環境光</b>の設定（<code>/rtx/sceneDb/ambientLightIntensity</code>）も下げます。これを忘れると、ライトをいくら暗くしても白いままです。</div></li>
-        <li><div>単純な作業台で確かめると、P1 の画像と 40〜45 dB で一致しました。見た目では区別できません。</div></li>
+        <li><div>単純な作業台で確かめると、元の画像と 40〜45 dB で一致しました。見た目では区別できません。</div></li>
       </ol>
     </div>
   </div>
 
   <h3>残っている課題</h3>
   <div class="cards c2">
-    <div class="card"><h4>照明が部屋と合っていない</h4><p>ライトの向きと強さは P1 のままです。実際の部屋は窓からの逆光なので、ロボットの影の向きなどが実物と違います。P3 で照明をランダムに変え、照明の違いに強い AI にすることで対処する予定です。</p></div>
+    <div class="card"><h4>照明が部屋と合っていない</h4><p>ライトの向きと強さは単純な作業台のときのままです。実際の部屋は窓からの逆光なので、ロボットの影の向きなどが実物と違います。お手本データの収録で照明をランダムに変え、照明の違いに強い AI にすることで対処する予定です。</p></div>
     <div class="card"><h4>手首カメラの背景がぼやける</h4><p>天板に寄った写真がないためです。撮り直せば改善する見込みです（9 章のコツ）。</p></div>
     <div class="card"><h4>部屋は 1 つだけ</h4><p>天板と合うのは 0 番の環境だけです。カメラ付きの収録は 1 環境ずつ行います。</p></div>
-    <div class="card"><h4>同じシードでも配置が違う</h4><p>同じシード値（0）で動かしても、P1（11/26）と G1 で立方体とトレイの位置が一致しませんでした（原因は未調査）。P5 で背景だけを変えて比べるには、各エピソードの初期配置を保存して、そのとおりに置き直す仕組みが要ります。</p></div>
+    <div class="card"><h4>同じシードでも配置が違う</h4><p>同じシード値（0）で動かしても、作業台での確認（11/26）と部屋での確認で立方体とトレイの位置が一致しませんでした（原因は未調査）。背景だけを変えて比べるには、各エピソードの初期配置を保存して、そのとおりに置き直す仕組みが要ります。</p></div>
   </div>
 </section>
 
 <!-- ====================================================== 11 -->
 <section id="p3">
-  <div class="sec-head"><div class="eyebrow">11 · Dataset (P3)</div><h2>お手本をデータにする（P3・G3）</h2></div>
+  <div class="sec-head"><div class="eyebrow">11 · Dataset</div><h2>お手本をデータにする</h2></div>
   <div class="prose">
-    <p>P3 では、8 章のお手本の動きを、AI の学習データとして保存しました。300 通りの配置を<strong>単純な作業台と部屋の 3DGS の両方</strong>で収録し、合わせて 600 エピソードです。お手本は 600 回すべて成功し、ゲート G3（記録がずれていないかの確認）にも合格しました。</p>
+    <p>この章では、8 章のお手本の動きを、AI の学習データとして保存しました。300 通りの配置を<strong>単純な作業台と部屋の 3DGS の両方</strong>で収録し、合わせて 600 エピソードです。お手本は 600 回すべて成功し、記録がずれていないかの検査にも合格しました。</p>
   </div>
   <div class="kpis">
     <div class="kpi"><span class="v">600<small>本</small></span><span class="l">エピソード</span><span class="s">300 配置 × 2 つの背景。すべて成功</span></div>
@@ -1041,11 +1042,11 @@ isaacsim</pre></div>
   <ol class="steps">
     <li><div><b>Isaac で記録する</b>（<code>scripts/p3_record.py</code>）：配置を先に数値で決めて保存し、その配置に物を置いてお手本を動かします。画像は 640×480 の PNG で、劣化なしに保存します。同じ配置ファイルを使えば、部屋の背景でもまったく同じ配置を再現できます。</div></li>
     <li><div><b>LeRobot の形式に変換する</b>（<code>tools/p3_lerobot.py convert</code>）：画像を 320×240 に縮めて、学習用のデータセットにします。Isaac とは別の Python 環境で動かします（ライブラリの版がぶつかるため）。</div></li>
-    <li><div><b>検査する</b>（<code>check</code>、G3 の前半）：時刻、単位、関節の順番、画像が元の記録と一致するかを機械的に確かめます。</div></li>
-    <li><div><b>保存した行動だけで再生する</b>（<code>scripts/p3_replay.py</code>、G3 の後半）：データセットから読み戻した行動だけでロボットを動かし、同じように成功するか、画像と状態の時刻がずれていないかを確かめます。</div></li>
+    <li><div><b>検査する</b>（<code>check</code>）：時刻、単位、関節の順番、画像が元の記録と一致するかを機械的に確かめます。</div></li>
+    <li><div><b>保存した行動だけで再生する</b>（<code>scripts/p3_replay.py</code>）：データセットから読み戻した行動だけでロボットを動かし、同じように成功するか、画像と状態の時刻がずれていないかを確かめます。</div></li>
   </ol>
 
-  <h3>G3 の結果（10 本 ＋ 10 本で確認）</h3>
+  <h3>データの検査の結果（10 本 ＋ 10 本で確認）</h3>
   <div class="tbl"><table>
     <thead><tr><th>確認したこと</th><th>単純な作業台</th><th>部屋の 3DGS</th></tr></thead>
     <tbody>
@@ -1079,14 +1080,14 @@ isaacsim</pre></div>
 
   <h3>お手本の動きをなめらかにする</h3>
   <div class="prose">
-    <p>G3 の時点のお手本は、開始直後に、今の姿勢から最大 1.22 rad（70°）も離れた目標角を一気に送っていました。関節は速度の上限で追いかけるので、シミュレーションでは問題なく動きます。ただ、実機ではこうした急な指令は危険です。また、AI が先の行動をまとめて予測するときにも扱いにくくなります。</p>
+    <p>最初の検査の時点のお手本は、開始直後に、今の姿勢から最大 1.22 rad（70°）も離れた目標角を一気に送っていました。関節は速度の上限で追いかけるので、シミュレーションでは問題なく動きます。ただ、実機ではこうした急な指令は危険です。また、AI が先の行動をまとめて予測するときにも扱いにくくなります。</p>
     <p>そこで、<strong>目標角の変化を 1 ステップあたり 0.1 rad（1 秒あたり 1.5 rad）まで</strong>に制限しました。開始直後の目標と実際の角度の差は 0.21 rad に減り、お手本の成功率は変わりませんでした。</p>
   </div>
 
   <h3>本番の収録</h3>
   <div class="chart" data-chart>
     <div class="ct">300 エピソードの収録にかかった時間（実測）</div>
-    <div class="cs">事前の見積もりは作業台 約 53 分、部屋 約 2 時間 23 分。G1 で使った計測処理がないぶん速くなった</div>
+    <div class="cs">事前の見積もりは作業台 約 53 分、部屋 約 2 時間 23 分。部屋での動作確認で使った計測処理がないぶん速くなった</div>
     <svg viewBox="0 0 760 116" role="img" aria-label="単純な作業台は 40 分、部屋の 3DGS は 85 分">
       <g class="grid"><line x1="180" y1="8" x2="180" y2="88"/><line x1="353.3" y1="8" x2="353.3" y2="88"/><line x1="526.7" y1="8" x2="526.7" y2="88"/><line x1="700" y1="8" x2="700" y2="88"/></g>
       <rect class="hit" x="0" y="12" width="760" height="32" data-tip="単純な作業台：300 本で 2,376 秒（1 本 7.9 秒）"/>
@@ -1106,15 +1107,15 @@ isaacsim</pre></div>
   </div>
   <div class="note warn"><div class="t">つまずいた点：検査が「手首のひねり」で不合格になった</div>
     <p>600 本の検査で、106 本が joint4（手首のひねり）で不合格になりました。調べると、お手本は開始直後に joint4 を往復させていて、目標角の変化を制限したことで、この動きが最長 17 フレームまで延びていました。検査は 10 フレーム目から判定していたので、往復の終わりだけを見て「実際の角度が目標より大きく揺れている」と判断していました。</p>
-    <p>追従の誤差は最大 3° で、他の関節と同じ程度でした。データの誤りではないので、判定を 20 フレーム目からに直して合格を確かめました。この往復の動きは不自然なので、実機（P6）の前に見直します。</p>
+    <p>追従の誤差は最大 3° で、他の関節と同じ程度でした。データの誤りではないので、判定を 20 フレーム目からに直して合格を確かめました。この往復の動きは不自然なので、実機の前に見直します。</p>
   </div>
 </section>
 
 <!-- ====================================================== 12 -->
 <section id="p4">
-  <div class="sec-head"><div class="eyebrow">12 · Training (P4)</div><h2>SmolVLA を手元で学習して試す（P4）</h2></div>
+  <div class="sec-head"><div class="eyebrow">12 · Training</div><h2>SmolVLA を手元で学習して試す</h2></div>
   <div class="prose">
-    <p>計画書では、P4 で π0.5 をクラウドの GPU で学習する予定でした（構成 B）。今回は試しとして、小さな VLA の <strong>SmolVLA を、このノート PC の RTX 4060（8 GB）で学習</strong>しました。11 章の 600 エピソードを使い、学習に使っていない配置で動かすと、<strong>単純な作業台で 74%、部屋の 3DGS で 82%</strong> の回で立方体をトレイに入れられました。</p>
+    <p>計画書では、π0.5 をクラウドの GPU で学習する予定でした（構成 B）。今回は試しとして、小さな VLA の <strong>SmolVLA を、このノート PC の RTX 4060（8 GB）で学習</strong>しました。11 章の 600 エピソードを使い、学習に使っていない配置で動かすと、<strong>単純な作業台で 74%、部屋の 3DGS で 82%</strong> の回で立方体をトレイに入れられました。</p>
   </div>
   <div class="kpis">
     <div class="kpi"><span class="v">5.9<small>/ 8 GB</small></span><span class="l">学習中の GPU メモリ</span><span class="s">バッチ 16、bf16</span></div>
@@ -1170,11 +1171,11 @@ isaacsim</pre></div>
     <tbody>
       <tr class="cur"><td><b>SmolVLA</b>（LeRobot 0.7 に入っている）</td><td>4.5 億（学習するのは 1 億）</td><td><span class="badge done">✓ できた</span> 5.9 GB</td></tr>
       <tr><td>FastWAM、LaWAM、VLA-JEPA（LeRobot 0.7）</td><td>土台のモデルが 20〜50 億</td><td>収まらない</td></tr>
-      <tr><td>Light-WAM（論文、2026 年 6 月）</td><td>4.4 億、推論 4.1 GB</td><td>コードの公開を確認できなかった</td></tr>
-      <tr><td>La-JEPA（論文、2026 年 11 月）</td><td>—</td><td>コードはあるが、LeRobot につながっていない</td></tr>
+      <tr><td>Light-WAM（論文、2026 年 6 月）</td><td>全体 19.9 億（学習するのは 4.4 億）、推論 4.1 GB</td><td>コードは公開済み（MIT）。そのままでは収まらない。工夫して収まるかを次の一巡で試す</td></tr>
+      <tr><td>La-JEPA（論文、2026 年 11 月）</td><td>最小の S で 7.4 億（土台の V-JEPA 2.1 を含む）</td><td>コードと重みは「近日公開」で、まだ使えない（11/30 時点）</td></tr>
     </tbody>
   </table></div>
-  <div class="prose"><p class="muted">WAM（World Action Model）は、先の映像を予測しながら行動を決める種類のモデルです。LeRobot に入っているものは大きすぎ、小さいものはまだ使える状態になっていませんでした。まず SmolVLA で、データ → 学習 → 評価の流れを一巡させることにしました。</p></div>
+  <div class="prose"><p class="muted">WAM（World Action Model）は、先の映像を予測しながら行動を決める種類のモデルです。LeRobot に入っているものは大きすぎました。小さいもののうち、La-JEPA はコードがまだ公開されていません。Light-WAM はコードがあるので、次の一巡で 8 GB に収まるかを試します（11/30 に調べ直し、表を訂正）。まず SmolVLA で、データ → 学習 → 評価の流れを一巡させることにしました。</p></div>
 
   <h3>学習の経過</h3>
   <div class="chart" data-chart>
@@ -1296,28 +1297,29 @@ isaacsim</pre></div>
 <!-- ====================================================== 13 -->
 <section id="roadmap">
   <div class="sec-head"><div class="eyebrow">13 · Next</div><h2>これからの計画</h2></div>
-  <div class="prose"><p>お手本作り → 学習 → 評価を、SmolVLA で一巡できました。次は、P4 で見えた失敗（つかみ損ねたあとやり直せない）への対処と、計画書の P5（条件を変えた比較と失敗の分析）です。次の流れは、ここまでの結果をもとにした提案です。</p></div>
+  <div class="prose"><p>お手本作り → 学習 → 評価を、SmolVLA で一巡できました。次の一巡では、今回見えた失敗（つかみ損ねたあとやり直せない）に対処し、物体・置き方・環境のばらつきを増やしたお手本で学習し直します。11/30 に、次の 3 点を決めました。</p></div>
   <div class="flow">
-    <span class="s">P3 収録 ✓</span><span class="ar">→</span>
-    <span class="s">P4 SmolVLA の試し ✓</span><span class="ar">→</span>
-    <span class="s grip">データの改善：やり直し・色・指示文</span><span class="ar">→</span>
-    <span class="s">P5 背景の効果を切り分けて比較</span><span class="ar">→</span>
-    <span class="s">P6 実機</span>
+    <span class="s">お手本データ ✓</span><span class="ar">→</span>
+    <span class="s">SmolVLA の試し ✓</span><span class="ar">→</span>
+    <span class="s grip">ばらつきとやり直しを入れたお手本</span><span class="ar">→</span>
+    <span class="s grip">SmolVLA と Light-WAM で学習・比較</span><span class="ar">→</span>
+    <span class="s">背景の効果の切り分け</span><span class="ar">→</span>
+    <span class="s">実機</span>
   </div>
 
-  <h3>次にやること（提案）</h3>
+  <h3>次の一巡（11/30 に決定）</h3>
   <div class="cards c2">
-    <div class="card"><h4>① やり直しを含むデータ</h4><p>お手本の動きにわざと小さなずれを混ぜ、ずれから戻る動きも記録します（DART という方法）。または、学習した AI を動かし、迷った場面でお手本に正しい行動を付けてもらって足します（DAgger）。失敗の多くを占める「つかみ損ねたあと」を直す狙いです。</p></div>
-    <div class="card"><h4>② 色と指示文を増やす</h4><p>計画どおり、立方体を赤・黄の 2 色にし、「赤い立方体をトレイへ」「黄色い箱を入れて」のように指示文も変えます。AI が言葉を読んで対象を選べるかを確かめます。</p></div>
-    <div class="card"><h4>③ P5：3DGS の効果を切り分ける</h4><p>今回は 2 つの背景のデータを混ぜて学習しました。写実的な背景の効果を測るには、単純な作業台のデータだけで学習した AI を部屋で評価し、部屋のデータも使った AI と比べます。配置は同じものを使えるので、背景だけの差を見られます。</p></div>
-    <div class="card"><h4>④ π0.5 と比べる（任意）</h4><p>同じ記録から π0.5 用の形式（v2.1）にも変換できます。クラウドで学習するか、2080 Ti（11/30 の週に届く予定）で推論だけ試すかを決めます。評価の仕組みは、サーバーを差し替えればそのまま使えます。</p></div>
+    <div class="card"><h4>① 物体・置き方・環境を増やす</h4><p>形は立方体・直方体・円柱の 3 種、大きさは 3〜5 cm、色は 6 色にします。半分の回では別の物体を 1〜2 個いっしょに置き、「青い円柱をトレイへ」のように指示文で対象を決めます。置き場所の範囲を広げ、トレイは左右どちらにも置き、机の色も変えます。</p></div>
+    <div class="card"><h4>② やり直しを含むお手本</h4><p>お手本が、つかみ損ねたことに気づいて指を開き、つかみ直すようにします。わざとずらしてつかみ損ねる回も作り、<strong>つかみ損ねた瞬間から先</strong>だけを学習に使います。ずらした部分は学習に入れないので、AI が失敗の仕方を覚えることはありません。</p></div>
+    <div class="card"><h4>③ SmolVLA と Light-WAM を比べる</h4><p>同じデータで SmolVLA を学習し直し、今回の結果と比べます。WAM の Light-WAM は、そのままでは 8 GB に収まらないので、まず収まる設定を探します。収まれば、同じ評価で比べます。La-JEPA はコードの公開を待ちます。</p></div>
+    <div class="card"><h4>④ 3DGS の効果を切り分ける</h4><p>単純な作業台のデータだけで学習した AI を部屋で評価し、部屋のデータも使った AI と比べます。配置は同じものを使えるので、背景だけの差を見られます。π0.5 との比較は、そのあとに必要かどうかを決めます。</p></div>
   </div>
 
-  <h3>P6 実機に向けて</h3>
+  <h3>実機に向けて</h3>
   <div class="cards c2">
     <div class="card"><h4>実機の前に確かめること</h4><p>まず AI を使わずに、ゆっくりした既知の動きで、指令の向きと単位を確かめます。次にカメラの位置合わせと関節の強さの調整を行い、速度・関節・作業範囲の制限と非常停止をそろえてから AI をつなぎます。</p></div>
-    <div class="card"><h4>お手本の手首の往復</h4><p>お手本は開始直後に手首のひねり（joint4）を往復させています（11 章）。学習には問題ありませんでしたが、実機では無駄な動きなので、P6 の前にお手本の IK を見直します。</p></div>
-    <div class="card"><h4>部屋の撮り直し（任意）</h4><p>天板に寄ったカットを足すと、手首カメラの映像がくっきりする見込みです。撮影から G1 までの手順はスクリプトにまとめてあり、学習の 1 時間を含めて半日ほどで作り直せる見込みです。</p></div>
+    <div class="card"><h4>お手本の手首の往復</h4><p>お手本は開始直後に手首のひねり（joint4）を往復させています（11 章）。学習には問題ありませんでしたが、実機では無駄な動きなので、実機の前にお手本の IK を見直します。</p></div>
+    <div class="card"><h4>部屋の撮り直し（任意）</h4><p>天板に寄ったカットを足すと、手首カメラの映像がくっきりする見込みです。撮影から部屋での動作確認までの手順はスクリプトにまとめてあり、学習の 1 時間を含めて半日ほどで作り直せる見込みです。</p></div>
   </div>
 </section>
 
@@ -1337,12 +1339,12 @@ cd ~/dev/real2sim2real</pre></div>
   <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
 DISPLAY=:1 python tools/open_room.py $M/usd/room.usda --cube
 # Remote-SSH から実行すると、ノート PC 本体の画面に開く（起動に約 1 分）</pre></div>
-  <h4>部屋の机でお手本を動かして動画に残す（G1 と同じ構成）</h4>
+  <h4>部屋の机でお手本を動かして動画に残す（10 章と同じ構成）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
 python scripts/p1_expert.py --episodes 3 --video 3 --out runs/room_video --headless \
     --room $M/usd/room.usda --room_report data/stray/231d19a661_pc/derived/report.json --room_end 1
-# --room を外すと、P1 の単純な作業台で動く</pre></div>
-  <h4>お手本を収録して学習データにする（P3、11 章）</h4>
+# --room を外すと、単純な作業台で動く</pre></div>
+  <h4>お手本を収録して学習データにする（11 章）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
 R="--room $M/usd/room.usda --room_report data/stray/231d19a661_pc/derived/report.json --room_end 1"
 python scripts/p3_record.py --episodes 300 --seed 0 --out runs/p3/bulk_plain_raw --headless
@@ -1353,7 +1355,7 @@ S=.venv-smolvla/bin/python
 $S tools/p3_lerobot.py convert --raw runs/p3/bulk_plain_raw --root runs/p3/bulk_v30 --size 320 240
 $S tools/p3_lerobot.py convert --raw runs/p3/bulk_room_raw --root runs/p3/bulk_v30 --append
 $S tools/p3_lerobot.py check --root runs/p3/bulk_v30</pre></div>
-  <h4>SmolVLA を学習する（P4、12 章。約 4 時間、Isaac とは同時に動かさない）</h4>
+  <h4>SmolVLA を学習する（12 章。約 4 時間、Isaac とは同時に動かさない）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>HF_HUB_OFFLINE=1 .venv-smolvla/bin/lerobot-train --policy.path=lerobot/smolvla_base \
   --dataset.repo_id=r2s2r/piper_pickplace --dataset.root=runs/p3/bulk_v30 \
   --rename_map='{"observation.images.fixed": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' \
