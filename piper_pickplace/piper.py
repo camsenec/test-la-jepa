@@ -7,14 +7,15 @@ Notes on the official Isaac asset (piper_isaac_sim @ 8e1f88f, see docs/01_enviro
 """
 
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
 from isaaclab_physx.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 
-PIPER_USD = os.path.expanduser(
-    "~/dev/real2sim2real/third_party/piper_isaac_sim/piper_description/urdf/"
+PIPER_USD = os.path.join(REPO_ROOT,
+    "third_party/piper_isaac_sim/piper_description/urdf/"
     "piper_description_v100_realsense_camera_v2/piper_description_v100_realsense_camera_v2.usd"
 )
 

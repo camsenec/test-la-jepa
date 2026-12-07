@@ -8,6 +8,7 @@ layer_geometry.jpg, layer_composite.jpg, composite_wrist.jpg, composite_wide.jpg
 """
 
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repository root
 
 from isaacsim import SimulationApp
 
@@ -29,7 +30,7 @@ import omni.replicator.core as rep
 from isaacsim.core.simulation_manager import SimulationManager
 from isaacsim.replicator.nurec_utils.render import ensure_identity_exposure
 
-ROOT = os.path.expanduser("~/dev/real2sim2real")
+ROOT = REPO_ROOT
 OUT = f"{ROOT}/docs/img"
 os.makedirs(OUT, exist_ok=True)
 ROOM = f"{ROOT}/data/nurec/bluefield_iphone/usd/bluefield_iphone_lumina_dense.usdz"

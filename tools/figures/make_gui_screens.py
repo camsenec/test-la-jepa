@@ -5,6 +5,7 @@ Outputs docs/img/ui_start.jpg, isaacsim_gui_piper.jpg, ui_gs.jpg, ui_composite.j
 """
 
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repository root
 import sys
 
 from isaacsim import SimulationApp
@@ -30,7 +31,7 @@ for ext in ("omni.usd.schema.usd_particle_field", "isaacsim.replicator.nurec_uti
     em.set_extension_enabled_immediate(ext, True)
 from isaacsim.replicator.nurec_utils.render import ensure_identity_exposure
 
-ROOT = os.path.expanduser("~/dev/real2sim2real")
+ROOT = REPO_ROOT
 OUT = f"{ROOT}/docs/img"
 ROOM = f"{ROOT}/data/nurec/bluefield_iphone/usd/bluefield_iphone_lumina_dense.usdz"
 ROBOT = (f"{ROOT}/third_party/piper_isaac_sim/piper_description/urdf/"

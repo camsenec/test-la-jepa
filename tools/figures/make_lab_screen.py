@@ -5,6 +5,7 @@ DISPLAY=:1 XAUTHORITY=/run/user/1000/gdm/Xauthority python tools/figures/make_la
 
 import argparse
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repository root
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -30,7 +31,7 @@ with launch_simulation(cfg, args_cli):
     from isaaclab.envs import ManagerBasedRLEnv
     from piper_pickplace.expert import PickPlaceExpert
 
-    out = os.path.expanduser("~/dev/real2sim2real/docs/img")
+    out = os.path.join(REPO_ROOT, "docs/img")
     cap = omni.kit.renderer.capture.acquire_renderer_capture_interface()
     env = ManagerBasedRLEnv(cfg=cfg)
     expert = PickPlaceExpert(env)

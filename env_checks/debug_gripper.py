@@ -1,5 +1,6 @@
 """Debug: why joint7/joint8 do not track position targets."""
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 
 from isaacsim import SimulationApp
 
@@ -12,8 +13,8 @@ import isaacsim.core.experimental.utils.stage as stage_utils
 from isaacsim.core.experimental.prims import Articulation
 from isaacsim.core.simulation_manager import SimulationManager
 
-ROBOT = os.path.expanduser(
-    "~/dev/real2sim2real/third_party/piper_isaac_sim/piper_description/urdf/"
+ROBOT = os.path.join(REPO_ROOT,
+    "third_party/piper_isaac_sim/piper_description/urdf/"
     "piper_description_v100_realsense_camera_v2/piper_description_v100_realsense_camera_v2.usd")
 stage_utils.create_new_stage()
 stage = stage_utils.get_current_stage()

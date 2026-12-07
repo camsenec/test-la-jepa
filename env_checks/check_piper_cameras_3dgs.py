@@ -16,12 +16,13 @@ Usage:
 import argparse
 import json
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 import subprocess
 import time
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--robot-usd", default=os.path.expanduser(
-    "~/dev/real2sim2real/third_party/piper_isaac_sim/piper_description/urdf/"
+ap.add_argument("--robot-usd", default=os.path.join(REPO_ROOT,
+    "third_party/piper_isaac_sim/piper_description/urdf/"
     "piper_description_v100_realsense_camera_v2/piper_description_v100_realsense_camera_v2.usd"))
 ap.add_argument("--splat-usd", default=None)
 ap.add_argument("--res", default="640x480")

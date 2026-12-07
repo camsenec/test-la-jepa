@@ -12,11 +12,12 @@ Usage:
 import argparse
 import json
 import os
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root
 import subprocess
 import time
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--root", default=os.path.expanduser("~/dev/real2sim2real/data/nurec"))
+ap.add_argument("--root", default=os.path.join(REPO_ROOT, "data/nurec"))
 ap.add_argument("--scene", required=True)
 ap.add_argument("--frames", default="0,200")
 ap.add_argument("--res", default="480x640", help="WxH")
