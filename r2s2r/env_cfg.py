@@ -261,3 +261,66 @@ class PickPlaceEnvCfg(ManagerBasedRLEnvCfg):
         self.scene.cam_wrist = None
         self.observations.policy.rgb_fixed = None
         self.observations.policy.rgb_wrist = None
+
+
+# ----------------------------------------------------------------------------- varied scenes
+def _object_cfg(i: int) -> RigidObjectCfg:
+    """Library object i (r2s2r/objects.py), spawned parked on the hidden shelf."""
+    from . import objects as O
+
+    o = O.OBJECTS[i]
+    common = dict(
+        rigid_props=PhysxRigidBodyCfg(
+            solver_position_iteration_count=16, solver_velocity_iteration_count=1, max_depenetration_velocity=1.0
+        ),
+        mass_props=sim_utils.MassCfg(mass=O.mass(o)),
+        collision_props=sim_utils.UsdPhysicsCollisionCfg(),
+        physics_material=RigidBodyMaterialCfg(static_friction=1.0, dynamic_friction=0.8),
+        visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.8, 0.08, 0.08), roughness=0.5),
+    )
+    if o["shape"] == "box":
+        spawn = sim_utils.CuboidCfg(size=tuple(o["size"]), **common)
+    else:
+        spawn = sim_utils.CylinderCfg(radius=o["size"][0], height=o["size"][1], axis="Z", **common)
+    return RigidObjectCfg(prim_path="{ENV_REGEX_NS}/Obj_" + o["name"], spawn=spawn,
+                          init_state=RigidObjectCfg.InitialStateCfg(pos=O.park_pose(i)))
+
+
+@configclass
+class VariedSceneCfg(PickPlaceSceneCfg):
+    """P1 cell with the object library instead of the single cube (one RigidObject per library entry)."""
+
+    cube = None
+    shelf = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/Shelf",
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 3.0, -1.0)),
+        spawn=sim_utils.CuboidCfg(size=(0.3, 1.6, 0.02), visible=False,
+                                  collision_props=sim_utils.UsdPhysicsCollisionCfg()),
+    )
+    obj_cube_s = _object_cfg(0)
+    obj_cube_m = _object_cfg(1)
+    obj_cube_l = _object_cfg(2)
+    obj_block_a = _object_cfg(3)
+    obj_block_b = _object_cfg(4)
+    obj_cyl_s = _object_cfg(5)
+    obj_cyl_t = _object_cfg(6)
+
+
+@configclass
+class VariedPickPlaceEnvCfg(PickPlaceEnvCfg):
+    """Varied objects/layouts/colours per episode (r2s2r/objects.py). Layouts come from ``env.r2s2r_layout``, set by
+    ``objects.apply_layout`` before each reset; the instruction is per episode (layout["instruction"])."""
+
+    scene: VariedSceneCfg = VariedSceneCfg(num_envs=1, env_spacing=2.5)
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.observations.privileged.cube = None
+        self.observations.privileged.target = ObsTerm(func=mdp.target_pose)
+        self.events.cube_pose = EventTerm(func=mdp.reset_layout, mode="reset")
+        self.events.tray_pose = EventTerm(
+            func=mdp.reset_from_placement, mode="reset", params={"asset_cfg": SceneEntityCfg("tray"), "key": "tray"}
+        )
+        self.terminations.cube_dropped = DoneTerm(func=mdp.target_dropped)
+        self.num_rerenders_on_reset = 1
+        self.task = ""

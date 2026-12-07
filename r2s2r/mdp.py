@@ -133,3 +133,48 @@ def cube_in_tray(
     resting = (rel_t[:, 2] > 0.0) & (rel_t[:, 2] < max_height)
     still = torch.linalg.norm(cube.data.root_lin_vel_w.torch, dim=-1) < max_speed
     return inside & resting & still
+
+
+# ----------------------------------------------------------------------------- varied scenes (r2s2r/objects.py)
+def _target_name(env) -> str:
+    return getattr(env, "r2s2r_target", None) or "obj_cube_m"
+
+
+def reset_layout(env: ManagerBasedEnv, env_ids):
+    """Reset event for the varied scene: active objects to ``env.r2s2r_layout`` poses (resting on the table top),
+    every other library object to its parking spot on the hidden shelf. Single-env scenes (recording/evaluation)."""
+    from . import objects as O
+
+    lay = getattr(env, "r2s2r_layout", None)
+    active = {o["name"]: o for o in lay["objects"]} if lay else {}
+    zero = torch.zeros(1, device=env.device)
+    for i, o in enumerate(O.OBJECTS):
+        asset = env.scene[f"obj_{o['name']}"]
+        origin = env.scene.env_origins[env_ids]
+        if o["name"] in active:
+            a = active[o["name"]]
+            pos = torch.tensor([[a["x"], a["y"], O.height(o) / 2 + 0.0005]], device=env.device)
+            quat = math_utils.quat_from_euler_xyz(zero, zero, torch.tensor([a["yaw"]], device=env.device))
+        else:
+            pos = torch.tensor([O.park_pose(i)], device=env.device)
+            quat = torch.tensor([[0.0, 0.0, 0.0, 1.0]], device=env.device)
+        n = len(origin)
+        pose = torch.cat([pos.expand(n, 3) + origin, quat.expand(n, 4)], dim=-1)
+        asset.write_root_pose_to_sim_index(root_pose=pose, env_ids=env_ids)
+        asset.write_root_velocity_to_sim_index(root_velocity=torch.zeros(n, 6, device=env.device), env_ids=env_ids)
+
+
+def target_pose(env: ManagerBasedEnv) -> torch.Tensor:
+    """Pose of the episode's target object in the env frame (pos, quat xyzw) -> (N, 7). Privileged only."""
+    return object_pose(env, SceneEntityCfg(_target_name(env)))
+
+
+def target_dropped(env: ManagerBasedEnv, minimum_height: float = -0.05) -> torch.Tensor:
+    obj = env.scene[_target_name(env)]
+    return (obj.data.root_pos_w.torch[:, 2] - env.scene.env_origins[:, 2]) < minimum_height
+
+
+def target_in_tray(env: ManagerBasedEnv, margin: float = 0.005, max_height: float = 0.06, max_speed: float = 0.05):
+    """Target centre over the tray footprint, resting on it (low height, low speed)."""
+    return cube_in_tray(env, cube_cfg=SceneEntityCfg(_target_name(env)), margin=margin, max_height=max_height,
+                        max_speed=max_speed)
