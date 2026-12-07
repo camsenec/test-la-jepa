@@ -37,15 +37,36 @@ def lerobot_dataset_cls():
     return LeRobotDataset
 
 
-def resized(path, size):
-    """The image as stored in the dataset: RGB, resized with PIL bilinear if the size differs."""
+def resized(path, size, box=None):
+    """The image as stored in the dataset: RGB, cropped to box (u0, v0, u1, v1 in camera pixels) if given, then
+    resized with PIL bilinear if the size differs. tools/policy_server.py applies the same operations."""
     im = Image.open(path).convert("RGB")
+    if box is not None:
+        im = im.crop(tuple(box))
     return np.asarray(im if im.size == tuple(size) else im.resize(tuple(size), Image.BILINEAR))
 
 
+CROP_KEY = "observation.images.fixed_crop"
+
+
+_RAW_META = {}
+
+
+def raw_meta(raw_dir):
+    """meta.json of a raw recording directory (cached)."""
+    if raw_dir not in _RAW_META:
+        _RAW_META[raw_dir] = json.load(open(f"{raw_dir}/meta.json"))
+    return _RAW_META[raw_dir]
+
+
 def raw_episodes(raw_dir):
+    """meta, placements/layouts by index, episodes (P3 recordings: placements.json; scripts/record_varied.py:
+    layouts.json, with a per-episode task and a start_frame that trims the deliberate error of recovery demos)."""
     meta = json.load(open(f"{raw_dir}/meta.json"))
-    pls = {p["index"]: p for p in json.load(open(f"{raw_dir}/placements.json"))["placements"]}
+    if os.path.exists(f"{raw_dir}/placements.json"):
+        pls = {p["index"]: p for p in json.load(open(f"{raw_dir}/placements.json"))["placements"]}
+    else:
+        pls = {p["index"]: p for p in json.load(open(f"{raw_dir}/layouts.json"))["layouts"]}
     eps = [json.loads(line) for line in open(f"{raw_dir}/episodes.jsonl")]
     last = {}
     for e in eps:  # a re-recorded index replaces the earlier line
@@ -53,16 +74,28 @@ def raw_episodes(raw_dir):
     return meta, pls, [last[k] for k in sorted(last)]
 
 
-def features(meta, size):
+def features(meta, size, crop=None):
     W, H = size
     names = meta["state"]["names"]
     img = {"dtype": "image", "shape": (H, W, 3), "names": ["height", "width", "channel"]}
-    return {
+    f = {
         "observation.images.fixed": dict(img),
         "observation.images.wrist": dict(img),
         "observation.state": {"dtype": "float32", "shape": (7,), "names": names},
         "action": {"dtype": "float32", "shape": (7,), "names": names},
     }
+    if crop:
+        f[CROP_KEY] = dict(img, shape=(crop["size_wh"][1], crop["size_wh"][0], 3))
+    return f
+
+
+def image_sources(schema):
+    """dataset image key -> (raw camera, crop box or None, stored size W H)."""
+    src = {k: (k.rsplit(".", 1)[1], None, tuple(schema["images"]["size_wh"]))
+           for k in ("observation.images.fixed", "observation.images.wrist")}
+    for k, c in schema["images"].get("crops", {}).items():
+        src[k] = (c["source"], tuple(c["box"]), tuple(c["size_wh"]))
+    return src
 
 
 def cmd_convert(a):
@@ -79,16 +112,27 @@ def cmd_convert(a):
         for k in ("fps", "state", "action", "task"):
             assert m[k] == m0[k], f"raw recordings differ in {k}"
     size = tuple(a.size) if a.size else (m0["cameras"]["fixed"]["width"], m0["cameras"]["fixed"]["height"])
+    crop = None
+    if a.crop_fixed:  # an extra image: a workspace crop of the fixed camera (objects ~1.7x larger)
+        u0, v0, u1, v1 = a.crop_fixed
+        cw = m0["cameras"]["fixed"]["width"]
+        ch = m0["cameras"]["fixed"]["height"]
+        assert 0 <= u0 < u1 <= cw and 0 <= v0 < v1 <= ch, "crop box outside the fixed camera image"
+        crop = {"source": "fixed", "box": [u0, v0, u1, v1],
+                "size_wh": list(a.crop_size) if a.crop_size else [u1 - u0, v1 - v0]}
     if append:  # add episodes to an existing dataset (v3.0 only: LeRobotDataset.resume)
         schema = json.load(open(f"{a.root}/meta/r2s2r_schema.json"))
         assert schema["fps"] == m0["fps"] and schema["task"] == m0["task"], "appended recording differs"
         size = tuple(schema["images"]["size_wh"])
+        want = crop
+        crop = schema["images"].get("crops", {}).get(CROP_KEY)  # appended episodes follow the dataset's crop
+        assert want is None or want == crop, "--crop_fixed differs from the dataset's crop"
         ds = LeRobotDataset.resume(REPO_ID, root=a.root, image_writer_threads=8)
         side = [json.loads(x) for x in open(f"{a.root}/meta/r2s2r_episodes.jsonl")]
         assert ds.meta.total_episodes == len(side), "dataset and r2s2r_episodes.jsonl disagree"
     else:
         ds = LeRobotDataset.create(repo_id=REPO_ID, fps=m0["fps"], root=a.root, robot_type=m0["robot_type"],
-                                   features=features(m0, size), use_videos=False, image_writer_threads=8)
+                                   features=features(m0, size, crop), use_videos=False, image_writer_threads=8)
         side = []
     for raw_dir, (meta, pls, eps) in zip(a.raw, metas):
         for e in eps:
@@ -96,18 +140,33 @@ def cmd_convert(a):
                 print(f"skip {raw_dir}/{e['dir']} ({e['reason']})")
                 continue
             d = np.load(f"{raw_dir}/{e['dir']}/data.npz")
-            n = len(d["state"])
-            for t in range(n):
-                fr = {"observation.state": d["state"][t].astype(np.float32),
-                      "action": d["action"][t].astype(np.float32), "task": meta["task"]}
-                for cam in ("fixed", "wrist"):
-                    fr[f"observation.images.{cam}"] = resized(f"{raw_dir}/{e['dir']}/{cam}/{t:06d}.png", size)
-                ds.add_frame(fr)
-            ds.save_episode()
-            side.append({"episode_index": len(side), "raw": os.path.relpath(f"{raw_dir}/{e['dir']}", a.root),
-                         "placement_index": e["index"], "placement": pls[e["index"]], "background": meta["background"],
-                         "success": e["success"], "reason": e["reason"], "frames": n, "git": meta["git"]})
-            print(f"episode {len(side) - 1}: {raw_dir}/{e['dir']} ({meta['background']}, {n} frames)", flush=True)
+            n_raw = len(d["state"])
+            s0 = int(e.get("start_frame", 0))  # recovery demos: from the frame after the expert noticed the miss
+            n = n_raw - s0
+            task = e.get("task", meta["task"])
+            # Head copies: episodes that start with a choice between objects (distractors present, not a recovery
+            # segment) are followed by --head_copies extra episodes holding only their first --head_frames frames,
+            # so the frames where the policy must pick the named object weigh more in training.
+            heads = a.head_copies if (s0 == 0 and e.get("distractors")) else 0
+            main_index = len(side)
+            for copy in range(1 + heads):
+                t1 = n_raw if copy == 0 else min(n_raw, a.head_frames)
+                for t in range(s0, t1):
+                    fr = {"observation.state": d["state"][t].astype(np.float32),
+                          "action": d["action"][t].astype(np.float32), "task": task}
+                    for cam in ("fixed", "wrist"):
+                        fr[f"observation.images.{cam}"] = resized(f"{raw_dir}/{e['dir']}/{cam}/{t:06d}.png", size)
+                    if crop:
+                        fr[CROP_KEY] = resized(f"{raw_dir}/{e['dir']}/fixed/{t:06d}.png", crop["size_wh"], crop["box"])
+                    ds.add_frame(fr)
+                ds.save_episode()
+                side.append({"episode_index": len(side), "raw": os.path.relpath(f"{raw_dir}/{e['dir']}", a.root),
+                             "placement_index": e["index"], "placement": pls[e["index"]],
+                             "background": meta["background"], "success": e["success"], "reason": e["reason"],
+                             "frames": t1 - s0, "start_frame": s0, "raw_frames": n_raw, "task": task,
+                             "git": meta["git"], **({"head_copy_of": main_index} if copy else {})})
+                print(f"episode {len(side) - 1}: {raw_dir}/{e['dir']} ({meta['background']}, {t1 - s0} frames"
+                      f"{', head copy' if copy else ''})", flush=True)
     if hasattr(ds, "finalize"):  # v3.0: flushes the image writer and closes the parquet writers
         ds.finalize()
     else:
@@ -117,8 +176,9 @@ def cmd_convert(a):
             f.write(json.dumps(s) + "\n")
     schema = {"fps": m0["fps"], "task": m0["task"], "robot_type": m0["robot_type"],
               "observation.state": m0["state"], "action": m0["action"],
-              "images": {"keys": ["observation.images.fixed", "observation.images.wrist"], "size_wh": list(size),
-                         "cameras": m0["cameras"]},
+              "images": {"keys": ["observation.images.fixed", "observation.images.wrist"] + ([CROP_KEY] if crop else []),
+                         "size_wh": list(size), "cameras": m0["cameras"],
+                         **({"crops": {CROP_KEY: crop}} if crop else {})},
               "frame_semantics": m0["frame_semantics"],
               "not_in_frames": "ground-truth object/TCP poses, success and collisions (raw data.npz and r2s2r_episodes.jsonl)"}
     json.dump(schema, open(f"{a.root}/meta/r2s2r_schema.json", "w"), indent=1)
@@ -172,17 +232,30 @@ def cmd_check(a):
         # velocity limit and lags far behind the target. Joints that barely move (std < 0.01) are not judged.
         # With the expert's 1.5 rad/s target rate limit that initial move lasts up to 17 frames (bulk P3 data: median
         # 15); judging its tail made joint4's std ratio exceed 1.4 in 53 of 300 layouts, hence the default of 20.
-        sk = a.skip
+        # Frames after the expert reports DONE are not judged: the recorder keeps stepping for the success check, and
+        # in the varied-scene data the expert's wrist yaw then turns back from the carry yaw at the rate limit. In
+        # episodes where joint6 barely moves during the task those last ~4 frames dominated its std (ratio 0.46 in
+        # 1146 of 1155 episodes) although the state tracks the command (corr 0.99).
+        sk, end = a.skip, len(act)
+        raw_dir = os.path.join(a.root, side[ep]["raw"])
+        es_names = raw_meta(os.path.dirname(raw_dir)).get("expert_states", [])
+        if "done" in es_names:
+            es = np.load(f"{raw_dir}/data.npz")["expert_state"][int(side[ep].get("start_frame", 0)):][: len(act)]
+            hit = np.flatnonzero(es == es_names.index("done"))
+            end = int(hit[0]) if len(hit) else end
         for j in range(7):
-            sa, ss = act[sk:, j], s[sk:, j]
-            if sa.std() < 0.01 * (1 if j < 6 else 0.1):
+            sa, ss = act[sk:end, j], s[sk:end, j]
+            if len(sa) < 10 or sa.std() < 0.01 * (1 if j < 6 else 0.1):
                 continue
             ck = [(np.corrcoef(ss[k:], sa[: len(sa) - k])[0, 1], k) for k in range(0, 8)]
             c, k = max(ck)
-            ratio = ss.std() / sa.std()
+            ratio = ss[k:].std() / sa[: len(sa) - k].std()  # at the best lag, so a late command step is not counted
             lags.append((j, k))
             corr.append((j, c, ratio))
-            if c < 0.95 or (j < 6 and not 0.7 < ratio < 1.4):
+            # The finger opening stops at the object's width and drops when an object slips out while the command
+            # stays closed (varied data: one cylinder slipped during the lowering, corr 0.93), so the gripper gets a
+            # looser bound; a sign or channel mix-up still gives a far lower or negative correlation.
+            if c < (0.95 if j < 6 else 0.9) or (j < 6 and not 0.7 < ratio < 1.4):
                 errors.append(f"ep {ep} joint {j + 1}: state vs action corr {c:.3f}, std ratio {ratio:.2f}")
     res["state_follows_action"] = {
         "skip_frames": sk,
@@ -196,18 +269,19 @@ def cmd_check(a):
     for g in probe:
         it = ds[g]
         ep, t = int(it["episode_index"]), int(it["frame_index"])
+        t += int(side[ep].get("start_frame", 0))
         raw = os.path.join(a.root, side[ep]["raw"])
         d = np.load(f"{raw}/data.npz")
         if not np.array_equal(it["observation.state"].numpy(), d["state"][t]) or not np.array_equal(it["action"].numpy(), d["action"][t]):
             errors.append(f"frame {g}: state/action differ from raw")
-        for cam in ("fixed", "wrist"):
-            img = it[f"observation.images.{cam}"]
-            if tuple(img.shape) != (3, *schema["images"]["size_wh"][::-1]) or img.dtype != torch.float32:
-                errors.append(f"frame {g}: {cam} image {tuple(img.shape)} {img.dtype}")
+        for key, (cam, box, wh) in image_sources(schema).items():
+            img = it[key]
+            if tuple(img.shape) != (3, wh[1], wh[0]) or img.dtype != torch.float32:
+                errors.append(f"frame {g}: {key} image {tuple(img.shape)} {img.dtype}")
             got = (img.permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)
-            ref = resized(f"{raw}/{cam}/{t:06d}.png", schema["images"]["size_wh"])
+            ref = resized(f"{raw}/{cam}/{t:06d}.png", wh, box)
             if got.shape != ref.shape or not np.array_equal(got, ref):
-                errors.append(f"frame {g}: {cam} image differs from raw (max {np.abs(got.astype(int) - ref).max()})")
+                errors.append(f"frame {g}: {key} image differs from raw (max {np.abs(got.astype(int) - ref).max()})")
     res["raw_match_frames"] = probe
     # 5) action chunks as a policy loader requests them (delta_timestamps), across an episode end
     H = a.horizon
@@ -253,6 +327,12 @@ c.add_argument("--size", type=int, nargs=2, default=None, help="W H (default: ca
 c.add_argument("--keep_failed", action="store_true")
 c.add_argument("--overwrite", action="store_true")
 c.add_argument("--append", action="store_true", help="append to an existing --root (LeRobot v3.0)")
+c.add_argument("--crop_fixed", type=int, nargs=4, default=None, metavar=("U0", "V0", "U1", "V1"),
+               help="also store a crop of the fixed camera (camera pixels) as observation.images.fixed_crop")
+c.add_argument("--crop_size", type=int, nargs=2, default=None, help="W H of the crop image (default: box size)")
+c.add_argument("--head_copies", type=int, default=0,
+               help="extra copies of the first --head_frames frames of each episode with distractors")
+c.add_argument("--head_frames", type=int, default=45)
 c = sub.add_parser("check")
 c.add_argument("--root", required=True)
 c.add_argument("--horizon", type=int, default=10, help="action chunk length to test")
