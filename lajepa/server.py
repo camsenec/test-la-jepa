@@ -1,5 +1,5 @@
-"""Serve a trained La-JEPA-style policy to scripts/eval_varied.py / policy_eval.py (protocol: r2s2r/policy_client.py,
-length-prefixed np.savez on 127.0.0.1, same as tools/policy_server.py).
+"""Serve a trained La-JEPA-style policy to scripts/eval_multi_object_policy.py / eval_cube_policy.py (protocol: piper_pickplace/policy_client.py,
+length-prefixed np.savez on 127.0.0.1, same as tools/serve_lerobot_policy.py).
 
 Each "act" request carries both camera images (640x480), the state and the instruction. Every request's frames are
 kept, so an inference sees the 2-frame clip [previous step, current step] per camera, exactly like training (the
@@ -27,7 +27,7 @@ from .model import LaJEPA, LaJEPAConfig
 from .train import Norm
 
 sys.path.insert(0, E.REPO)
-from r2s2r.policy_client import recv_msg, send_msg  # noqa: E402
+from piper_pickplace.policy_client import recv_msg, send_msg  # noqa: E402
 
 DATASET_WH = (320, 240)
 

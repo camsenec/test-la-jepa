@@ -8,7 +8,7 @@ Training example at frame t of an episode:
   state        state[t];  text  the episode's instruction
 Settings follow Table 10 of the paper where they fit an 8 GB GPU (AdamW, LR 5e-4, betas 0.9/0.95, matrix weight decay
 0.01, clip 1, BF16, 5% warmup + cosine + final 10% constant at 1% of peak, conditioning dropout 0.1 for text, state
-and one camera); the number of updates, batch and EMA decay are scaled down (see docs/lajepa.md).
+and one camera); the number of updates, batch and EMA decay are scaled down (see docs/07_lajepa_reimplementation.md).
 
   .venv-lajepa/bin/python -m lajepa.train --feats runs/varied/lajepa/feats --out runs/varied/lajepa/s_b64_30k \
       --steps 30000 --batch 64

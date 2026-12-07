@@ -301,7 +301,7 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
       <text x="200" y="49" font-size="13.5" class="m">LeRobot（SmolVLA、手元）、openpi（π0.5、クラウド）― 集めたデータで AI を追加学習する</text>
       <rect x="20" y="78" width="820" height="46" rx="10" class="box-ac"/>
       <text x="40" y="107" font-weight="700" font-size="15">Isaac Lab</text>
-      <text x="200" y="107" font-size="13.5">学習用の「型」：観測・行動・リセット・ランダム化・並列実行（今回作った r2s2r/）</text>
+      <text x="200" y="107" font-size="13.5">学習用の「型」：観測・行動・リセット・ランダム化・並列実行（今回作った piper_pickplace/）</text>
       <rect x="20" y="136" width="820" height="46" rx="10" class="box-ac"/>
       <text x="40" y="165" font-weight="700" font-size="15">Isaac Sim</text>
       <text x="200" y="165" font-size="13.5">シミュレータ本体：物理（PhysX）＋ 写実的な描画（RTX）＋ GUI</text>
@@ -383,11 +383,11 @@ svg .dash-warn{stroke:var(--warn);fill:none;stroke-width:1.6;stroke-dasharray:5 
   <div class="tbl"><table>
     <thead><tr><th>段階</th><th>計画書での中身</th><th>状態</th><th>実際にやったこと・成果</th></tr></thead>
     <tbody>
-      <tr><td class="nm"><b>環境の準備</b><span class="code">計画書 P0</span></td><td>バージョン固定、4060 での動作と NuRec サンプルの確認</td><td><span class="badge done">✓ 完了 11/26</span></td><td>Isaac Sim 6.2・Isaac Lab 3.0 に固定。カメラ 2 台と 3DGS を同時に使っても 8 GB の GPU に収まることを確認（<code>P0_env.md</code>）</td></tr>
-      <tr><td class="nm"><b>作業台とお手本</b><span class="code">計画書 P1</span></td><td>単純な作業セル、PiPER、固定・手首カメラ、お手本</td><td><span class="badge done">✓ 完了 11/26</span></td><td>PiPER の USD の不具合 4 点を修正。IK のお手本が 20 回中 20 回成功し、お手本の成功率の確認に合格（<code>P1_expert.md</code>、6〜8 章）</td></tr>
-      <tr><td class="nm"><b>部屋の 3DGS</b><span class="code">計画書 P2</span></td><td>現場の撮影、3DGS の再構築、物理の層</td><td><span class="badge done">✓ 完了 11/29</span></td><td>iPhone の写真と LiDAR で自室を撮影して 3DGS を作成。机の上に作業セルを置いて 20/20 成功し、部屋での動作確認に合格（<code>P2_3dgs.md</code>、<code>P2_G1.md</code>、9・10 章）</td></tr>
-      <tr><td class="nm"><b>お手本データの収録</b><span class="code">計画書 P3</span></td><td>お手本の収録、再生検証、データの分割と変換</td><td><span class="badge done">✓ 完了 11/29</span></td><td>300 配置を単純な作業台と部屋で収録（600 本、すべて成功）。照明とカメラを毎回変え、お手本の動きをなめらかにした。データの検査に合格（<code>P3_dataset.md</code>、11 章）</td></tr>
-      <tr><td class="nm"><b>AI の学習</b><span class="code">計画書 P4</span></td><td>構成 B：π0.5 をクラウドで LoRA 学習</td><td><span class="badge done">✓ 試し 11/30</span></td><td>代わりに SmolVLA を手元の RTX 4060 で学習（3 時間 54 分、GPU 5.9 GB）。学習の確認で求められる記録をそろえた。π0.5 はまだ（<code>P4_smolvla.md</code>、12 章）</td></tr>
+      <tr><td class="nm"><b>環境の準備</b><span class="code">計画書 P0</span></td><td>バージョン固定、4060 での動作と NuRec サンプルの確認</td><td><span class="badge done">✓ 完了 11/26</span></td><td>Isaac Sim 6.2・Isaac Lab 3.0 に固定。カメラ 2 台と 3DGS を同時に使っても 8 GB の GPU に収まることを確認（<code>01_environment_checks.md</code>）</td></tr>
+      <tr><td class="nm"><b>作業台とお手本</b><span class="code">計画書 P1</span></td><td>単純な作業セル、PiPER、固定・手首カメラ、お手本</td><td><span class="badge done">✓ 完了 11/26</span></td><td>PiPER の USD の不具合 4 点を修正。IK のお手本が 20 回中 20 回成功し、お手本の成功率の確認に合格（<code>02_pickplace_env_and_expert.md</code>、6〜8 章）</td></tr>
+      <tr><td class="nm"><b>部屋の 3DGS</b><span class="code">計画書 P2</span></td><td>現場の撮影、3DGS の再構築、物理の層</td><td><span class="badge done">✓ 完了 11/29</span></td><td>iPhone の写真と LiDAR で自室を撮影して 3DGS を作成。机の上に作業セルを置いて 20/20 成功し、部屋での動作確認に合格（<code>03_room_capture_3dgs.md</code>、<code>04_robot_in_captured_room.md</code>、9・10 章）</td></tr>
+      <tr><td class="nm"><b>お手本データの収録</b><span class="code">計画書 P3</span></td><td>お手本の収録、再生検証、データの分割と変換</td><td><span class="badge done">✓ 完了 11/29</span></td><td>300 配置を単純な作業台と部屋で収録（600 本、すべて成功）。照明とカメラを毎回変え、お手本の動きをなめらかにした。データの検査に合格（<code>05_demo_dataset.md</code>、11 章）</td></tr>
+      <tr><td class="nm"><b>AI の学習</b><span class="code">計画書 P4</span></td><td>構成 B：π0.5 をクラウドで LoRA 学習</td><td><span class="badge done">✓ 試し 11/30</span></td><td>代わりに SmolVLA を手元の RTX 4060 で学習（3 時間 54 分、GPU 5.9 GB）。学習の確認で求められる記録をそろえた。π0.5 はまだ（<code>06_smolvla_training.md</code>、12 章）</td></tr>
       <tr class="cur"><td class="nm"><b>シミュレーションでの評価</b><span class="code">計画書 P5</span></td><td>閉ループ評価、比較、失敗の分析</td><td><span class="badge next">→ 次</span></td><td>1 回目の評価は SmolVLA の学習のあとに実施（未学習の 50 配置で作業台 74%、部屋 82%、失敗動画も保存）。背景の効果の切り分けはこれから（13 章）</td></tr>
       <tr><td class="nm"><b>実機での確認</b><span class="code">計画書 P6</span></td><td>実機 PiPER での検証と追加収録</td><td><span class="badge">未着手</span></td><td>Sim と実機の差、安全確認</td></tr>
     </tbody>
@@ -537,7 +537,7 @@ isaacsim</pre></div>
     <li><div><b>再生して確かめる</b>：▶ を押すと物理が動きます。物体が机の上に乗ったまま止まるか、ロボットが机にめり込まないかを見ます。</div></li>
     <li><div><b>保存</b>：File → Save As で自分のシーンとして保存します。3DGS や PiPER の元ファイルは書き換わりません。</div></li>
   </ol>
-  <div class="prose"><p class="muted">今回の画像は、この手順をスクリプトで実行して作りました（<code>tools/make_gui_screens.py</code>、<code>tools/make_concept_images.py</code>）。GUI で行う操作とスクリプトの処理は同じ内容です。</p></div>
+  <div class="prose"><p class="muted">今回の画像は、この手順をスクリプトで実行して作りました（<code>tools/figures/make_gui_screens.py</code>、<code>tools/figures/make_concept_images.py</code>）。GUI で行う操作とスクリプトの処理は同じ内容です。</p></div>
 
   <h3>3DGS の部屋の中で、ロボットの目にはこう見える</h3>
   <div class="grid2">
@@ -560,7 +560,7 @@ isaacsim</pre></div>
   </div>
   <figure>
     <div class="shot">
-      <img src="img/ui_piper.jpg" alt="Isaac Sim で PiPER の USD を開き、Stage で joint7 を選択した画面" tabindex="0" loading="lazy">
+      <img src="img/isaacsim_gui_piper.jpg" alt="Isaac Sim で PiPER の USD を開き、Stage で joint7 を選択した画面" tabindex="0" loading="lazy">
       <span class="pin" style="left:79%;top:9%">A</span>
       <span class="pin" style="left:86%;top:30%">B</span>
       <span class="pin" style="left:80%;top:63.5%">C</span>
@@ -643,7 +643,7 @@ isaacsim</pre></div>
     </svg>
   </div>
   <div class="note key"><div class="t">直し方の考え方</div>
-    <p>公式の USD を GUI で直接書き換えるのではなく、Isaac Lab のロボット設定（<code>r2s2r/piper.py</code>）で上書きしています。こうしておくと、公式ファイルが更新されても直した内容が消えず、何を変えたかもコードとして残ります。GUI の Property で値を確かめ、変更はコードに書く、という使い分けです。</p>
+    <p>公式の USD を GUI で直接書き換えるのではなく、Isaac Lab のロボット設定（<code>piper_pickplace/piper.py</code>）で上書きしています。こうしておくと、公式ファイルが更新されても直した内容が消えず、何を変えたかもコードとして残ります。GUI の Property で値を確かめ、変更はコードに書く、という使い分けです。</p>
   </div>
 </section>
 
@@ -654,8 +654,8 @@ isaacsim</pre></div>
     <p>Isaac Sim で組んだシーンを、AI の学習やお手本作りに使える形にするのが Isaac Lab です。「毎回どこから始めるか」「何を見せるか」「何を指示として受け取るか」「いつ終わるか」を決め、何度でも自動で繰り返せるようにします。</p>
   </div>
   <div class="grid2">
-    <figure><img src="img/ui_lab_45.jpg" alt="Isaac Lab の環境を GUI で表示。PiPER が赤い立方体をつかんでいる" tabindex="0" loading="lazy"><figcaption><b>つかんだ瞬間</b>。<code>--viz kit</code> を付けて実行すると、Isaac Sim の画面で動きを見られます。</figcaption></figure>
-    <figure><img src="img/ui_lab_62.jpg" alt="Isaac Lab の環境を GUI で表示。PiPER が立方体を持ち上げてトレイへ運んでいる" tabindex="0" loading="lazy"><figcaption><b>トレイへ運んでいるところ</b>。右側の IsaacLab タブには、エピソードのリセットや表示の切り替えがあります。</figcaption></figure>
+    <figure><img src="img/isaaclab_gui_step45.jpg" alt="Isaac Lab の環境を GUI で表示。PiPER が赤い立方体をつかんでいる" tabindex="0" loading="lazy"><figcaption><b>つかんだ瞬間</b>。<code>--viz kit</code> を付けて実行すると、Isaac Sim の画面で動きを見られます。</figcaption></figure>
+    <figure><img src="img/isaaclab_gui_step62.jpg" alt="Isaac Lab の環境を GUI で表示。PiPER が立方体を持ち上げてトレイへ運んでいる" tabindex="0" loading="lazy"><figcaption><b>トレイへ運んでいるところ</b>。右側の IsaacLab タブには、エピソードのリセットや表示の切り替えがあります。</figcaption></figure>
   </div>
 
   <h3>1 回分（エピソード）の流れ</h3>
@@ -706,8 +706,8 @@ isaacsim</pre></div>
 
   <h3>AI に見えている映像</h3>
   <div class="grid2">
-    <figure><img src="img/p1_view_grasp.jpg" alt="左：固定カメラ、右：手首カメラ。立方体をつかむ直前" tabindex="0" loading="lazy"><figcaption>つかむ直前。<b>左</b>が固定カメラ、<b>右</b>が手首カメラです。</figcaption></figure>
-    <figure><img src="img/p1_view_place.jpg" alt="左：固定カメラ、右：手首カメラ。立方体をトレイに置いたところ" tabindex="0" loading="lazy"><figcaption>トレイに置いたところ。手首カメラでは、立方体がトレイに乗ったことがはっきり分かります。</figcaption></figure>
+    <figure><img src="img/cameras_before_grasp.jpg" alt="左：固定カメラ、右：手首カメラ。立方体をつかむ直前" tabindex="0" loading="lazy"><figcaption>つかむ直前。<b>左</b>が固定カメラ、<b>右</b>が手首カメラです。</figcaption></figure>
+    <figure><img src="img/cameras_after_place.jpg" alt="左：固定カメラ、右：手首カメラ。立方体をトレイに置いたところ" tabindex="0" loading="lazy"><figcaption>トレイに置いたところ。手首カメラでは、立方体がトレイに乗ったことがはっきり分かります。</figcaption></figure>
   </div>
 
   <h3>時間の刻み方</h3>
@@ -898,12 +898,12 @@ isaacsim</pre></div>
 
   <h3>Isaac Sim に取り込む</h3>
   <div class="prose">
-    <p>3DGRUT が書き出した PLY を USD に変換し、床が高さ 0 になるよう座標をそろえた <code>room.usda</code> を作ります（<code>tools/splat_to_isaac.py</code>）。GUI で開くときは <code>tools/open_room.py</code> を使います（14 章）。</p>
+    <p>3DGRUT が書き出した PLY を USD に変換し、床が高さ 0 になるよう座標をそろえた <code>room.usda</code> を作ります（<code>tools/room_capture/splat_to_isaac.py</code>）。GUI で開くときは <code>tools/room_capture/open_room.py</code> を使います（14 章）。</p>
   </div>
   <figure><div class="private-img" role="img" aria-label="同じ視点の写真、Isaac Sim の描画、3DGRUT の描画を並べた画像"><b>非公開の画像</b><span>同じ視点の写真、Isaac Sim の描画、3DGRUT の描画を並べた画像</span></div><figcaption>学習に使っていない同じ視点です。<b>左</b>：写真。<b>中</b>：Isaac Sim の描画。<b>右</b>：3DGRUT 自身の描画。Isaac の描画は床の反射が弱く、少し粒っぽくなります（写真との一致度で平均約 4 dB 低い）。3DGRUT と Isaac の描き方の違いによるものと考えていますが、原因はまだ特定できていません。</figcaption></figure>
   <div class="note warn"><div class="t">つまずいた点</div>
     <ul>
-      <li><strong>素の Isaac Sim で <code>room.usda</code> を開いても、何も映らない。</strong>3DGS 用の拡張機能が読み込まれていないためです。<code>tools/open_room.py</code> は、拡張機能を有効にしてから開きます。</li>
+      <li><strong>素の Isaac Sim で <code>room.usda</code> を開いても、何も映らない。</strong>3DGS 用の拡張機能が読み込まれていないためです。<code>tools/room_capture/open_room.py</code> は、拡張機能を有効にしてから開きます。</li>
       <li><strong>LiDAR 深度で学習したモデルだけ、Isaac で白いモヤが出た。</strong>中心が画面の外にある大きな粒を、3DGRUT は描かないので学習されません。一方、Isaac は描きます。学習時の設定（<code>ut_in_image_margin_factor</code>）を 1.0 に広げて解決しました。</li>
       <li><strong>2 倍の解像度（1920×1440）で学習しても、くっきりしなかった</strong>（+0.1 dB、学習は 2 時間）。ぼやける原因は、カメラ位置の小さな誤差か粒の数の上限だと考えています（未検証）。当面は 960×720 で学習します。</li>
     </ul>
@@ -1040,10 +1040,10 @@ isaacsim</pre></div>
 
   <h3>記録から学習データまで</h3>
   <ol class="steps">
-    <li><div><b>Isaac で記録する</b>（<code>scripts/p3_record.py</code>）：配置を先に数値で決めて保存し、その配置に物を置いてお手本を動かします。画像は 640×480 の PNG で、劣化なしに保存します。同じ配置ファイルを使えば、部屋の背景でもまったく同じ配置を再現できます。</div></li>
-    <li><div><b>LeRobot の形式に変換する</b>（<code>tools/p3_lerobot.py convert</code>）：画像を 320×240 に縮めて、学習用のデータセットにします。Isaac とは別の Python 環境で動かします（ライブラリの版がぶつかるため）。</div></li>
+    <li><div><b>Isaac で記録する</b>（<code>scripts/record_cube_demos.py</code>）：配置を先に数値で決めて保存し、その配置に物を置いてお手本を動かします。画像は 640×480 の PNG で、劣化なしに保存します。同じ配置ファイルを使えば、部屋の背景でもまったく同じ配置を再現できます。</div></li>
+    <li><div><b>LeRobot の形式に変換する</b>（<code>tools/lerobot_dataset.py convert</code>）：画像を 320×240 に縮めて、学習用のデータセットにします。Isaac とは別の Python 環境で動かします（ライブラリの版がぶつかるため）。</div></li>
     <li><div><b>検査する</b>（<code>check</code>）：時刻、単位、関節の順番、画像が元の記録と一致するかを機械的に確かめます。</div></li>
-    <li><div><b>保存した行動だけで再生する</b>（<code>scripts/p3_replay.py</code>）：データセットから読み戻した行動だけでロボットを動かし、同じように成功するか、画像と状態の時刻がずれていないかを確かめます。</div></li>
+    <li><div><b>保存した行動だけで再生する</b>（<code>scripts/replay_demos.py</code>）：データセットから読み戻した行動だけでロボットを動かし、同じように成功するか、画像と状態の時刻がずれていないかを確かめます。</div></li>
   </ol>
 
   <h3>データの検査の結果（10 本 ＋ 10 本で確認）</h3>
@@ -1060,7 +1060,7 @@ isaacsim</pre></div>
 
   <h3>毎回、照明とカメラを少しずつ変える</h3>
   <figure>
-    <img src="img/p3_domain.jpg" alt="6 つのエピソードの、つかむ瞬間の固定カメラと手首カメラの画像。影の向きや明るさ、カメラの角度が少しずつ違う" tabindex="0" loading="lazy">
+    <img src="img/domain_randomization.jpg" alt="6 つのエピソードの、つかむ瞬間の固定カメラと手首カメラの画像。影の向きや明るさ、カメラの角度が少しずつ違う" tabindex="0" loading="lazy">
     <figcaption>収録した 6 本の、つかむ瞬間です（左が固定カメラ、右が手首カメラ）。<b>影の向きと濃さ、明るさ、カメラの角度</b>がエピソードごとに違います。</figcaption>
   </figure>
   <div class="tbl"><table>
@@ -1207,13 +1207,13 @@ isaacsim</pre></div>
       <text x="40" y="82" font-size="13">・物理とカメラ 2 台の描画</text>
       <text x="40" y="106" font-size="13">・学習に使っていない配置と照明</text>
       <text x="40" y="130" font-size="13">・成功の判定と動画の保存</text>
-      <text x="40" y="158" font-size="12.5" class="m">scripts/policy_eval.py</text>
+      <text x="40" y="158" font-size="12.5" class="m">scripts/eval_cube_policy.py</text>
       <rect x="540" y="24" width="300" height="150" rx="12" class="box-ac"/>
       <text x="690" y="52" text-anchor="middle" font-weight="700" font-size="15">SmolVLA のサーバー</text>
       <text x="560" y="82" font-size="13">・学習したモデルを読み込む</text>
       <text x="560" y="106" font-size="13">・画像を 320×240 に縮めて推論</text>
       <text x="560" y="130" font-size="13">・1 回 約 25 ms（GPU 0.9 GB）</text>
-      <text x="560" y="158" font-size="12.5" class="m">tools/policy_server.py</text>
+      <text x="560" y="158" font-size="12.5" class="m">tools/serve_lerobot_policy.py</text>
       <line x1="324" y1="80" x2="536" y2="80" class="ln-ac" marker-end="url(#arr6)"/>
       <text x="430" y="72" text-anchor="middle" font-size="12.5">画像 2 枚・状態・指示文</text>
       <line x1="324" y1="128" x2="536" y2="128" class="ln-ac" marker-start="url(#arr6)"/>
@@ -1268,12 +1268,12 @@ isaacsim</pre></div>
 
   <h4>成功した回（単純な作業台）</h4>
   <figure>
-    <img src="img/p4_rollout_ok.jpg" alt="成功した回の 5 コマ。上が固定カメラ、下が手首カメラ。立方体の上に降りてつかみ、トレイへ運んで置く" tabindex="0" loading="lazy">
+    <img src="img/smolvla_rollout_success.jpg" alt="成功した回の 5 コマ。上が固定カメラ、下が手首カメラ。立方体の上に降りてつかみ、トレイへ運んで置く" tabindex="0" loading="lazy">
     <figcaption>上が固定カメラ、下が手首カメラです。2 秒で立方体の真上に来て、3.3 秒でつかみ、6.9 秒でトレイに置きました。</figcaption>
   </figure>
   <h4>失敗した回（単純な作業台）</h4>
   <figure>
-    <img src="img/p4_rollout_fail.jpg" alt="失敗した回の 5 コマ。指が立方体の縁に乗ってつかみ損ね、何も持たずにトレイの上へ行って止まる" tabindex="0" loading="lazy">
+    <img src="img/smolvla_rollout_failure.jpg" alt="失敗した回の 5 コマ。指が立方体の縁に乗ってつかみ損ね、何も持たずにトレイの上へ行って止まる" tabindex="0" loading="lazy">
     <figcaption>2 秒の時点で左の指が立方体の縁に乗り、閉じると立方体が外へ滑りました（3.3 秒）。そのあとは<b>何も持たないままトレイへ行き</b>、置く動作を繰り返して時間切れになりました。</figcaption>
   </figure>
   <h4>ずれても持ち直した回（部屋の 3DGS）</h4>
@@ -1331,30 +1331,30 @@ isaacsim</pre></div>
 export OMNI_KIT_ACCEPT_EULA=YES
 cd ~/dev/real2sim2real</pre></div>
   <h4>お手本の動きを GUI で見る</h4>
-  <div class="code"><button type="button" class="copy">コピー</button><pre>python scripts/p1_expert.py --episodes 3 --out runs/view --viz kit</pre></div>
+  <div class="code"><button type="button" class="copy">コピー</button><pre>python scripts/run_expert.py --episodes 3 --out runs/view --viz kit</pre></div>
   <h4>お手本を動画に残す（GUI なし）</h4>
-  <div class="code"><button type="button" class="copy">コピー</button><pre>python scripts/p1_expert.py --episodes 3 --video 3 --out runs/video
+  <div class="code"><button type="button" class="copy">コピー</button><pre>python scripts/run_expert.py --episodes 3 --video 3 --out runs/video
 # runs/video/episode_000.mp4（左：固定カメラ、右：手首カメラ）</pre></div>
   <h4>部屋の 3DGS を GUI で見る</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
-DISPLAY=:1 python tools/open_room.py $M/usd/room.usda --cube
+DISPLAY=:1 python tools/room_capture/open_room.py $M/usd/room.usda --cube
 # Remote-SSH から実行すると、ノート PC 本体の画面に開く（起動に約 1 分）</pre></div>
   <h4>部屋の机でお手本を動かして動画に残す（10 章と同じ構成）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
-python scripts/p1_expert.py --episodes 3 --video 3 --out runs/room_video --headless \
+python scripts/run_expert.py --episodes 3 --video 3 --out runs/room_video --headless \
     --room $M/usd/room.usda --room_report data/stray/231d19a661_pc/derived/report.json --room_end 1
 # --room を外すと、単純な作業台で動く</pre></div>
   <h4>お手本を収録して学習データにする（11 章）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>M=runs/3dgrut/231d_3dgut_mcmc_depth_m1/231d19a661_gs-2711_214831
 R="--room $M/usd/room.usda --room_report data/stray/231d19a661_pc/derived/report.json --room_end 1"
-python scripts/p3_record.py --episodes 300 --seed 0 --out runs/p3/bulk_plain_raw --headless
-python scripts/p3_record.py --placements runs/p3/bulk_plain_raw/placements.json \
+python scripts/record_cube_demos.py --episodes 300 --seed 0 --out runs/p3/bulk_plain_raw --headless
+python scripts/record_cube_demos.py --placements runs/p3/bulk_plain_raw/placements.json \
     --out runs/p3/bulk_room_raw --headless $R
 # ここからは SmolVLA 用の環境（.venv-smolvla）で変換と検査
 S=.venv-smolvla/bin/python
-$S tools/p3_lerobot.py convert --raw runs/p3/bulk_plain_raw --root runs/p3/bulk_v30 --size 320 240
-$S tools/p3_lerobot.py convert --raw runs/p3/bulk_room_raw --root runs/p3/bulk_v30 --append
-$S tools/p3_lerobot.py check --root runs/p3/bulk_v30</pre></div>
+$S tools/lerobot_dataset.py convert --raw runs/p3/bulk_plain_raw --root runs/p3/bulk_v30 --size 320 240
+$S tools/lerobot_dataset.py convert --raw runs/p3/bulk_room_raw --root runs/p3/bulk_v30 --append
+$S tools/lerobot_dataset.py check --root runs/p3/bulk_v30</pre></div>
   <h4>SmolVLA を学習する（12 章。約 4 時間、Isaac とは同時に動かさない）</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>HF_HUB_OFFLINE=1 .venv-smolvla/bin/lerobot-train --policy.path=lerobot/smolvla_base \
   --dataset.repo_id=r2s2r/piper_pickplace --dataset.root=runs/p3/bulk_v30 \
@@ -1363,13 +1363,13 @@ $S tools/p3_lerobot.py check --root runs/p3/bulk_v30</pre></div>
   --accelerator.mixed_precision=bf16 --output_dir=runs/p4/smolvla_bulk_b16_15k</pre></div>
   <h4>学習した AI を Isaac で評価する</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre># 1 つ目のターミナル：SmolVLA のサーバー
-.venv-smolvla/bin/python tools/policy_server.py \
+.venv-smolvla/bin/python tools/serve_lerobot_policy.py \
   --ckpt runs/p4/smolvla_bulk_b16_15k/checkpoints/last/pretrained_model --n_action_steps 10
 # 2 つ目のターミナル：Isaac で 50 回評価（部屋で試すときは上の $R を付ける）
-python scripts/policy_eval.py --episodes 50 --seed 1000 --video 5 --out runs/p4/eval_plain --headless
+python scripts/eval_cube_policy.py --episodes 50 --seed 1000 --video 5 --out runs/p4/eval_plain --headless
 # runs/p4/eval_plain/result.json に成功率、ep_*.mp4 に動画</pre></div>
   <h4>3DGS を作り直す</h4>
-  <div class="prose"><p>撮影データの切り出しから学習、USD への変換までの手順は、<code>docs/P2_3dgs.md</code> の最初にまとめています。</p></div>
+  <div class="prose"><p>撮影データの切り出しから学習、USD への変換までの手順は、<code>docs/03_room_capture_3dgs.md</code> の最初にまとめています。</p></div>
   <h4>手持ちの 3DGS（.ply）を USD に変換する</h4>
   <div class="code"><button type="button" class="copy">コピー</button><pre>GS=$(ls -d ~/dev/isaacsim/env_isaacsim/lib/python3.12/site-packages/isaacsim/extscache/omni.kit.converter.gsplat-*/pip_prebundle)
 PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --up-axis Z
@@ -1377,8 +1377,8 @@ PYTHONPATH=$GS python -m usd_convert_gsplat -i my_scene.ply -o my_scene.usdz --u
   <div class="prose">
     <h4>ファイルの場所</h4>
     <ul>
-      <li><code>~/dev/real2sim2real/r2s2r/</code>：PiPER の設定、環境、お手本、部屋の配置（<code>room.py</code>）のコード</li>
-      <li><code>~/dev/real2sim2real/docs/</code>：このページ、詳細な記録（<code>P0_env.md</code>、<code>P1_expert.md</code>、<code>P2_3dgs.md</code>、<code>P2_G1.md</code>、<code>P3_dataset.md</code>、<code>P4_smolvla.md</code>。数値はこちら）</li>
+      <li><code>~/dev/real2sim2real/piper_pickplace/</code>：PiPER の設定、環境、お手本、部屋の配置（<code>room.py</code>）のコード</li>
+      <li><code>~/dev/real2sim2real/docs/</code>：このページ、詳細な記録（<code>01_environment_checks.md</code>、<code>02_pickplace_env_and_expert.md</code>、<code>03_room_capture_3dgs.md</code>、<code>04_robot_in_captured_room.md</code>、<code>05_demo_dataset.md</code>、<code>06_smolvla_training.md</code>。数値はこちら）</li>
       <li><code>~/dev/real2sim2real/runs/p3/</code>：収録した生データと学習用データセット（<code>bulk_v30</code>）</li>
       <li><code>~/dev/real2sim2real/runs/p4/</code>：SmolVLA の学習結果と評価の結果・動画</li>
       <li><code>~/dev/real2sim2real/.venv-smolvla/</code>：LeRobot 0.7（SmolVLA の学習・推論）の Python 環境。<code>.venv-lerobot</code> は π0.5（openpi）用の古い形式への変換用</li>

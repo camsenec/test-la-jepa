@@ -10,7 +10,7 @@ conditioned on the future timestep tau_f, the Action DiT on tau_a (adaLN-Zero). 
 position encoding (t, h, w; future grids sit on the observation grid's coordinates) plus a learned camera embedding;
 action tokens get a learned position embedding.
 
-Choices not given in the paper (documented in docs/lajepa.md): adaLN-Zero time conditioning, rotary split 16/24/24
+Choices not given in the paper (documented in docs/07_lajepa_reimplementation.md): adaLN-Zero time conditioning, rotary split 16/24/24
 over a 64-D head, rotary only on visual tokens, one proprio token, a learned null token in the conditioning.
 """
 

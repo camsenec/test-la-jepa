@@ -1,4 +1,4 @@
-"""Encode a LeRobot v3.0 dataset (tools/p3_lerobot.py output) once with the frozen encoders.
+"""Encode a LeRobot v3.0 dataset (tools/lerobot_dataset.py output) once with the frozen encoders.
 
 Per episode (frame t = the 2-frame clip [t-1, t], the first frame repeated at t=0):
   obs/ep_XXXXXX.npy   (T, 2 cams, 80, 1024) float16   V-JEPA 2.1 features, 2x2 mean-pooled (8x10 tokens)

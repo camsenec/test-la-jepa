@@ -36,17 +36,17 @@
 
 | 場所 | 中身 |
 |---|---|
-| `r2s2r/` | 環境（`env_cfg.py`、`mdp.py`）、PiPER の設定（`piper.py`）、お手本（`expert.py`）、物体と配置（`objects.py`）、部屋の配置（`room.py`）、ランダム化（`domain.py`）、方策サーバーとの通信（`policy_client.py`） |
-| `scripts/` | お手本の実行（`p1_expert.py`）、記録（`p3_record.py`、`record_varied.py`）、再生の確認（`p3_replay.py`）、評価（`policy_eval.py`、`eval_varied.py`） |
-| `tools/` | 3DGS の作成（`stray_to_polycam.py` → `polycam_fuse.py` → `polycam_photo_mvs.py` → `make_gs_dataset.py` → 3DGRUT → `splat_to_isaac.py`）、LeRobot への変換と検査（`p3_lerobot.py`）、SmolVLA サーバー（`policy_server.py`）、指示文の入れ替えテスト（`lang_probe.py`）、図の作成（`make_*_images.py`） |
+| `piper_pickplace/` | 環境（`env_cfg.py`、`mdp.py`）、PiPER の設定（`piper.py`）、お手本（`expert.py`）、物体と配置（`objects.py`）、部屋の配置（`room.py`）、ランダム化（`domain_randomization.py`）、方策サーバーとの通信（`policy_client.py`） |
+| `scripts/` | お手本の実行（`run_expert.py`）、記録（`record_cube_demos.py`、`record_multi_object_demos.py`）、再生の確認（`replay_demos.py`）、評価（`eval_cube_policy.py`、`eval_multi_object_policy.py`） |
+| `tools/` | 3DGS の作成（`stray_to_polycam.py` → `polycam_fuse.py` → `polycam_photo_mvs.py` → `make_gs_dataset.py` → 3DGRUT → `splat_to_isaac.py`）、LeRobot への変換と検査（`lerobot_dataset.py`）、SmolVLA サーバー（`serve_lerobot_policy.py`）、指示文の入れ替えテスト（`probe_instruction_swap.py`）、図の作成（`make_*_images.py`） |
 | `lajepa/` | La-JEPA 方式の実装（特徴量の前計算、モデル、学習、サーバー） |
-| `p0/` | 環境の確認用スクリプトと、Isaac Sim の venv の `pip freeze` |
+| `env_checks/` | 環境の確認用スクリプトと、Isaac Sim の venv の `pip freeze` |
 | `patches/` | 3DGRUT に LiDAR 深度の損失を加えるパッチ |
 | `docs/` | 段階ごとのメモ（日本語） |
 
 ## 必要なもの（このリポジトリに含まないもの）
 
-- Isaac Sim 6.2.0 と Isaac Lab（`release/3.0.0`）、Python 3.12。PhysX 経路で動かします。パッケージの版は `p0/pip_freeze_env_isaacsim.txt` にあります。
+- Isaac Sim 6.2.0 と Isaac Lab（`release/3.0.0`）、Python 3.12。PhysX 経路で動かします。パッケージの版は `env_checks/pip_freeze_isaacsim_env.txt` にあります。
 - `third_party/` に置くもの
   - [agilexrobotics/piper_isaac_sim](https://github.com/agilexrobotics/piper_isaac_sim)：PiPER の USD（`piper_description_v100_realsense_camera_v2.usd`）
   - [nv-tlabs/3dgrut](https://github.com/nv-tlabs/3dgrut)：`patches/3dgrut_depth_loss.patch` を当てて使います
@@ -63,14 +63,14 @@ Isaac 側のスクリプトは Isaac Sim の venv の `python` で、リポジ�
 
 ```bash
 # お手本を何もない作業台で 20 回
-python scripts/p1_expert.py --episodes 20 --out runs/p1_check
+python scripts/run_expert.py --episodes 20 --out runs/p1_check
 
 # 複数物体の課題のお手本を記録（部屋で記録するときは --room <room.usda> --room_report <report.json> --room_end 1）
-python scripts/record_varied.py --episodes 600 --seed 0 --out runs/varied/plain --headless
+python scripts/record_multi_object_demos.py --episodes 600 --seed 0 --out runs/varied/plain --headless
 
 # LeRobot v3.0 に変換して検査
-.venv-smolvla/bin/python tools/p3_lerobot.py convert --raw runs/varied/plain --root runs/varied/lerobot_v30 --size 320 240
-.venv-smolvla/bin/python tools/p3_lerobot.py check --root runs/varied/lerobot_v30
+.venv-smolvla/bin/python tools/lerobot_dataset.py convert --raw runs/varied/plain --root runs/varied/lerobot_v30 --size 320 240
+.venv-smolvla/bin/python tools/lerobot_dataset.py check --root runs/varied/lerobot_v30
 
 # SmolVLA の追加学習
 .venv-smolvla/bin/lerobot-train --policy.path=lerobot/smolvla_base \
@@ -80,10 +80,10 @@ python scripts/record_varied.py --episodes 600 --seed 0 --out runs/varied/plain 
   --accelerator.mixed_precision=bf16 --output_dir=runs/varied/smolvla
 
 # 評価：方策サーバーを立ててから、学習に使っていない配置（seed 2000）で 100 回
-.venv-smolvla/bin/python tools/policy_server.py --ckpt runs/varied/smolvla/checkpoints/last/pretrained_model --n_action_steps 10 &
-python scripts/eval_varied.py --episodes 100 --seed 2000 --out runs/varied/eval_smolvla --headless
+.venv-smolvla/bin/python tools/serve_lerobot_policy.py --ckpt runs/varied/smolvla/checkpoints/last/pretrained_model --n_action_steps 10 &
+python scripts/eval_multi_object_policy.py --episodes 100 --seed 2000 --out runs/varied/eval_smolvla --headless
 
-# La-JEPA 方式：特徴量の前計算 → 学習 → サーバー（評価は上と同じ eval_varied.py）
+# La-JEPA 方式：特徴量の前計算 → 学習 → サーバー（評価は上と同じ eval_multi_object_policy.py）
 .venv-lajepa/bin/python -m lajepa.precompute --root runs/varied/lerobot_v30 --out runs/varied/lajepa/feats
 .venv-lajepa/bin/python -m lajepa.train --feats runs/varied/lajepa/feats --out runs/varied/lajepa/run --steps 20000 --batch 64
 .venv-lajepa/bin/python -m lajepa.server --ckpt runs/varied/lajepa/run/checkpoints/last_ema.pt --n_action_steps 10 &
@@ -95,13 +95,13 @@ python scripts/eval_varied.py --episodes 100 --seed 2000 --out runs/varied/eval_
 
 | ファイル | 内容 |
 |---|---|
-| `docs/P0_env.md` | 環境の確認（PiPER の USD の不具合、4060 での描画速度） |
-| `docs/P1_expert.md` | 作業台と IK のお手本 |
-| `docs/P2_3dgs.md` | 部屋の 3DGS（撮影、学習、Isaac への変換） |
-| `docs/P2_G1.md` | 部屋の机に作業台を置いてお手本を動かす |
-| `docs/P3_dataset.md` | お手本データの記録と検査 |
-| `docs/P4_smolvla.md` | SmolVLA の学習と評価（赤い立方体 1 個の課題） |
-| `docs/lajepa.md` | La-JEPA 方式の実装メモ |
+| `docs/01_environment_checks.md` | 環境の確認（PiPER の USD の不具合、4060 での描画速度） |
+| `docs/02_pickplace_env_and_expert.md` | 作業台と IK のお手本 |
+| `docs/03_room_capture_3dgs.md` | 部屋の 3DGS（撮影、学習、Isaac への変換） |
+| `docs/04_robot_in_captured_room.md` | 部屋の机に作業台を置いてお手本を動かす |
+| `docs/05_demo_dataset.md` | お手本データの記録と検査 |
+| `docs/06_smolvla_training.md` | SmolVLA の学習と評価（赤い立方体 1 個の課題） |
+| `docs/07_lajepa_reimplementation.md` | La-JEPA 方式の実装メモ |
 | `docs/learning_guide.html` | 全体の解説 |
 
 `docs/` のメモは 2026-11-30 時点のもので、複数物体の課題の結果はこの README にだけ載せています。`learning_guide.html` では、部屋の画像と NVIDIA NuRec サンプルの描画画像を「非公開の画像」に置き換えています。

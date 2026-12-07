@@ -7,7 +7,7 @@ index 121e375..a9e6f13 100644
    lambda_ssim: 0.2
  
 +  # Sensor depth supervision (L1 on z-depth, metres). Needs <path>/depths_<factor>/<stem>.png (uint16 mm, 0 = ignore),
-+  # e.g. from real2sim2real tools/make_gs_dataset.py. depth_l1_m is logged whenever depth maps exist.
++  # e.g. from real2sim2real tools/room_capture/make_gs_dataset.py. depth_l1_m is logged whenever depth maps exist.
 +  use_depth: false
 +  lambda_depth: 0.2
 +
