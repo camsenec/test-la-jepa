@@ -44,7 +44,7 @@ def main():
     model = LaJEPA(cfg)
     model.load_state_dict(ck["ema"])
     model = model.to(dev).eval()
-    feats = ck["feats"]
+    feats = E.resolve_feats(ck["feats"])
     norm = Norm(os.path.join(feats, "stats.npz"))
     tok, tm = E.load_text_encoder(dev)
     NOUN = {o["name"]: o["noun"] for o in O.OBJECTS}

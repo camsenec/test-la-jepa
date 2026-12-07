@@ -46,8 +46,9 @@ def main():
     model = LaJEPA(cfg)
     model.load_state_dict(ck["ema"])
     model = model.to(dev).eval()
-    norm = Norm(os.path.join(ck["feats"], "stats.npz"))
-    t = np.load(os.path.join(ck["feats"], "text.npz"))
+    feats = E.resolve_feats(ck["feats"])
+    norm = Norm(os.path.join(feats, "stats.npz"))
+    t = np.load(os.path.join(feats, "text.npz"))
     text_cache = {str(s): (torch.from_numpy(e.astype(np.float32))[None].to(dev), torch.from_numpy(m)[None].to(dev))
                   for s, e, m in zip(t["tasks"], t["emb"], t["mask"])}
     enc = E.load_vjepa(dev)

@@ -21,6 +21,18 @@ VJEPA_DIR = os.path.join(REPO, "third_party", "vjepa2")
 VJEPA_CKPT = os.path.join(VJEPA_DIR, "checkpoints", "vjepa2_1_vitl_dist_vitG_384.pt")
 FLAN_T5 = os.path.join(REPO, "third_party", "hf", "flan-t5-large")
 
+
+def resolve_feats(path: str) -> str:
+    """The feature directory a checkpoint was trained on. Checkpoints record an absolute path; when that path does not
+    exist (the checkpoint came from another machine), look for the same runs/... path inside this repository."""
+    if os.path.isdir(path):
+        return path
+    i = path.find("/runs/")
+    alt = os.path.join(REPO, path[i + 1:]) if i >= 0 else os.path.join(REPO, path)
+    if not os.path.isdir(alt):
+        raise FileNotFoundError(f"feature directory not found: {path} (also tried {alt})")
+    return alt
+
 IMG_WH = (320, 256)  # encoder input per camera (W, H)
 GRID = (16, 20)  # patch grid (H, W) at IMG_WH
 OBS_POOL, FUT_POOL = 2, 4  # obs tokens 8x10, future tokens 4x5
