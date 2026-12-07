@@ -48,24 +48,35 @@ pre, post = make_pre_post_processors(cfg, pretrained_path=a.ckpt,
                                      preprocessor_overrides={"device_processor": {"device": a.device}})
 # Requests use the dataset's keys; the checkpoint's preprocessor applies the training rename_map (e.g. fixed ->
 # camera1 for smolvla_base). The image size is the dataset's (the policy config may keep the base model's shapes).
-img_keys = {"fixed": "observation.images.fixed", "wrist": "observation.images.wrist"}
+# Each dataset image key is built from one camera of the request: (camera, crop box in camera pixels or None, W H).
+# A dataset converted with --crop_fixed also has observation.images.fixed_crop, cut from the full fixed image.
+import json  # noqa: E402
+
 if a.image_size:
     wh = tuple(a.image_size)
+    sources = {"observation.images.fixed": ("fixed", None, wh), "observation.images.wrist": ("wrist", None, wh)}
 else:
-    import json
-
     train_cfg = json.load(open(os.path.join(a.ckpt, "train_config.json")))
     schema = json.load(open(os.path.join(train_cfg["dataset"]["root"], "meta", "r2s2r_schema.json")))
     wh = tuple(schema["images"]["size_wh"])
-size = {k: wh for k in img_keys}  # (W, H)
+    sources = {"observation.images.fixed": ("fixed", None, wh), "observation.images.wrist": ("wrist", None, wh)}
+    for k, c in schema["images"].get("crops", {}).items():
+        sources[k] = (c["source"], tuple(c["box"]), tuple(c["size_wh"]))
+    cam_wh = {c: (v["width"], v["height"]) for c, v in schema["images"]["cameras"].items()}
 info = {"type": cfg.type, "ckpt": os.path.abspath(a.ckpt), "chunk_size": getattr(cfg, "chunk_size", None),
-        "n_action_steps": getattr(cfg, "n_action_steps", None), "image_wh": list(size["fixed"]),
+        "n_action_steps": getattr(cfg, "n_action_steps", None), "image_wh": list(wh),
+        # a JSON string: the socket protocol (np.savez without pickle) carries no nested dicts
+        "images": json.dumps({k: {"camera": c, "box": list(b) if b else None, "wh": list(s)}
+                              for k, (c, b, s) in sources.items()}),
         "params_m": round(sum(p.numel() for p in policy.parameters()) / 1e6, 1)}
 print("loaded", info, f"cuda mem {torch.cuda.memory_allocated() / 2**30:.2f} GiB", flush=True)
 
 
-def to_tensor(img: np.ndarray, wh) -> torch.Tensor:
+def to_tensor(img: np.ndarray, wh, box=None, cam=None) -> torch.Tensor:
     im = Image.fromarray(img)
+    if box is not None:  # a crop box is in camera pixels: the request must carry the full camera image
+        assert (im.width, im.height) == cam_wh[cam], f"crop needs the {cam_wh[cam]} {cam} image, got {im.size}"
+        im = im.crop(box)
     if im.size != wh:
         im = im.resize(wh, Image.BILINEAR)
     return torch.from_numpy(np.asarray(im)).permute(2, 0, 1).float().div(255.0)[None]
@@ -91,7 +102,7 @@ while True:
                 send_msg(conn, ok=1)
             elif cmd == "act":
                 t0 = time.perf_counter()
-                batch = {img_keys[k]: to_tensor(m[k], size[k]) for k in img_keys}
+                batch = {k: to_tensor(m[c], s, b, c) for k, (c, b, s) in sources.items()}
                 batch["observation.state"] = torch.from_numpy(m["state"]).float()[None]
                 batch["task"] = [str(m["task"])]
                 with torch.inference_mode():
