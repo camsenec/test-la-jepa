@@ -1,9 +1,31 @@
+# Data, external code, environments and run outputs (large or machine-specific)
 data/
 third_party/
 **/runs/
+outputs/
+logs/
 *.log
 __pycache__/
 *.pyc
-outputs/
-logs/
 .venv*/
+.yomiyasu/
+
+# Private files: never publish
+# Anything named *.private.* (e.g. docs/learning_guide.private.html, the guide with every image).
+*.private.*
+# Images are private unless listed here. Images of the captured room and renders of
+# NVIDIA's NuRec sample scenes stay local.
+docs/img/*
+!docs/img/cameras_after_place.jpg
+!docs/img/cameras_before_grasp.jpg
+!docs/img/domain_randomization.jpg
+!docs/img/isaaclab_gui_step45.jpg
+!docs/img/isaaclab_gui_step62.jpg
+!docs/img/isaacsim_gui_piper.jpg
+!docs/img/layer_geometry.jpg
+!docs/img/smolvla_rollout_failure.jpg
+!docs/img/smolvla_rollout_success.jpg
+
+# Dropped experiment (Light-WAM), kept locally only
+tools/lightwam_*
+tools/lightwam_cfg/
